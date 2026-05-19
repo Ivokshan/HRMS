@@ -1,0 +1,127 @@
+services:
+  db:
+    image: postgres:16
+    container_name: hrms-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hrms_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  users:
+    build:
+      context: .
+      dockerfile: users/Dockerfile
+    container_name: hrms-users
+    restart: unless-stopped
+    command: python manage.py runserver 0.0.0.0:8000
+    env_file:
+      - ./users/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: hrms_db
+      USERS_DB_NAME: hrms_db
+      ALLOWED_HOSTS: localhost,127.0.0.1,users
+      PASSWORD_SETUP_URL_BASE: http://127.0.0.1:8000/api/set-password-page/
+    depends_on:
+      db:
+        condition: service_healthy
+      users-migrate:
+        condition: service_completed_successfully
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./users:/app
+      - users_media:/app/media
+
+  users-migrate:
+    build:
+      context: .
+      dockerfile: users/Dockerfile
+    container_name: hrms-users-migrate
+    command: python manage.py migrate
+    env_file:
+      - ./users/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: hrms_db
+      USERS_DB_NAME: hrms_db
+      ALLOWED_HOSTS: localhost,127.0.0.1,users
+      PASSWORD_SETUP_URL_BASE: http://127.0.0.1:8000/api/set-password-page/
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./users:/app
+      - users_media:/app/media
+
+  recruitment:
+    build:
+      context: .
+      dockerfile: recruitment/Dockerfile
+    container_name: hrms-recruitment
+    restart: unless-stopped
+    command: python manage.py runserver 0.0.0.0:8001
+    env_file:
+      - ./recruitment/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: hrms_db
+      RECRUITMENT_DB_NAME: hrms_db
+      ALLOWED_HOSTS: localhost,127.0.0.1,recruitment
+    depends_on:
+      db:
+        condition: service_healthy
+      recruitment-migrate:
+        condition: service_completed_successfully
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./recruitment:/app
+      - recruitment_media:/app/media
+
+  recruitment-migrate:
+    build:
+      context: .
+      dockerfile: recruitment/Dockerfile
+    container_name: hrms-recruitment-migrate
+    command: python manage.py migrate
+    env_file:
+      - ./recruitment/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: hrms_db
+      RECRUITMENT_DB_NAME: hrms_db
+      ALLOWED_HOSTS: localhost,127.0.0.1,recruitment
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./recruitment:/app
+      - recruitment_media:/app/media
+
+volumes:
+  postgres_data:
+  users_media:
+  recruitment_media:

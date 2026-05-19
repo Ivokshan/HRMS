@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRMS API Tables</title>
+    <style>
+        :root {
+            --bg: #f4efe7;
+            --panel: #fffaf2;
+            --panel-strong: #f6ead5;
+            --text: #1f2933;
+            --muted: #5b6670;
+            --accent: #aa4f2c;
+            --accent-deep: #7b351b;
+            --border: #dbc5aa;
+            --success: #20563a;
+            --error: #a22727;
+            --shadow: 0 16px 36px rgba(74, 46, 19, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top right, rgba(170, 79, 44, 0.16), transparent 26%),
+                linear-gradient(135deg, #f7f1e6 0%, #eee0c8 100%);
+        }
+
+        .page {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 28px 18px 42px;
+        }
+
+        .hero,
+        .panel {
+            background: rgba(255, 250, 242, 0.95);
+            border: 1px solid rgba(219, 197, 170, 0.95);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            padding: 26px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: clamp(2rem, 4vw, 3.1rem);
+            line-height: 1;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            max-width: 760px;
+            line-height: 1.6;
+        }
+
+        .auth-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(219, 197, 170, 0.95);
+        }
+
+        .auth-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #fff2e8;
+            border: 1px solid var(--border);
+            color: var(--accent-deep);
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .section-hidden {
+            display: none !important;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            padding: 20px;
+        }
+
+        .panel h2 {
+            margin: 0 0 16px;
+            font-size: 1.25rem;
+        }
+
+        .field-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .login-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .field {
+            display: grid;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            border-radius: 12px;
+            padding: 11px 13px;
+            font: inherit;
+        }
+
+        input,
+        select {
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text);
+        }
+
+        button {
+            border: none;
+            background: var(--accent);
+            color: #fff7f0;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease;
+        }
+
+        button:hover {
+            background: var(--accent-deep);
+            transform: translateY(-1px);
+        }
+
+        .status {
+            margin-top: 12px;
+            font-size: 0.93rem;
+            color: var(--muted);
+        }
+
+        .status.success {
+            color: var(--success);
+        }
+
+        .status.error {
+            color: var(--error);
+        }
+
+        .table-wrap {
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: #fffdf8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        thead {
+            background: var(--panel-strong);
+        }
+
+        th,
+        td {
+            padding: 12px 14px;
+            text-align: left;
+            vertical-align: top;
+            border-bottom: 1px solid #eadcca;
+            font-size: 0.95rem;
+        }
+
+        th {
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: rgba(246, 234, 213, 0.42);
+        }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .meta p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .empty,
+        .error-box {
+            padding: 20px;
+            border-radius: 18px;
+            background: #fff7f2;
+            border: 1px solid #efddcb;
+            color: var(--muted);
+        }
+
+        .error-box {
+            color: var(--error);
+        }
+
+        code {
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 980px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .login-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <section class="hero">
+            <h1>HRMS GET Tables</h1>
+            <p>
+                This page uses your existing GET APIs and shows the results in table format. Sign in first,
+                then load only the endpoints your role is allowed to access.
+            </p>
+            <div class="auth-strip">
+                <div class="auth-meta">
+                    <div class="pill" id="auth_state">Not signed in</div>
+                    <div id="auth_user">User: -</div>
+                    <div id="auth_role">Role: -</div>
+                </div>
+                <button type="button" id="logout_button" class="hidden" onclick="logout()">Logout</button>
+            </div>
+        </section>
+
+        <div class="layout">
+            <section class="panel" id="login_panel">
+                <h2>Login</h2>
+                <div class="login-grid">
+                    <div class="field">
+                        <label for="login_username">Username</label>
+                        <input id="login_username" placeholder="manager01">
+                    </div>
+                    <div class="field">
+                        <label for="login_password">Password</label>
+                        <input id="login_password" type="password" placeholder="12345678">
+                    </div>
+                </div>
+                <div class="field-grid" style="margin-top: 12px;">
+                    <button type="button" onclick="login()">Login</button>
+                </div>
+            </section>
+
+            <section class="panel section-hidden" id="query_panel">
+                <h2>Query Panel</h2>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="endpoint">Endpoint</label>
+                        <select id="endpoint">
+                            <option value="">Login to load endpoints</option>
+                        </select>
+                    </div>
+                    <button type="button" onclick="loadTable()">Load Table</button>
+                    <div id="status" class="status">Ready</div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="meta">
+                    <h2 id="title" style="margin: 0;">Table Result</h2>
+                    <p id="count">0 rows</p>
+                </div>
+                <div id="result"></div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const API_HOST = window.location.origin;
+        const BASE_URL = `${API_HOST}/api`;
+        const TOKEN_KEY = "hrms_token";
+        const DASHBOARD_KEY = "hrms_dashboard";
+
+        const endpointCatalog = [
+            { value: "/staffrequest/", label: "Staff Request", action: "can_get_staffrequest" },
+            { value: "/sourceandscreen/", label: "Source And Screen", action: "can_get_sourceandscreen" },
+            { value: "/screening/", label: "Screening", action: "can_get_screening" },
+            { value: "/feedback/", label: "Feedback", action: "can_get_feedback" },
+            { value: "/recruitment/", label: "Recruitment", action: "can_get_recruitment" },
+            { value: "/usercreate/", label: "User Create", action: "can_get_user_data" },
+            { value: "/ctoapproval/", label: "CTO Approval", action: "can_get_ctoapproval" },
+            { value: "/roles/", label: "Roles", action: "can_get_reference" },
+            { value: "/employee-types/", label: "Employee Types", action: "can_get_reference" },
+            { value: "/priorities/", label: "Priorities", action: "can_get_reference" },
+            { value: "/screening-statuses/", label: "Screening Statuses", action: "can_get_reference" },
+            { value: "/teamtype/", label: "Team Type", action: "can_get_reference" },
+            { value: "/source/", label: "Source", action: "can_get_reference" }
+        ];
+
+        const frontendRoleEndpoints = {
+            manager: ["/staffrequest/", "/feedback/"],
+            hr: endpointCatalog.map((endpoint) => endpoint.value),
+            cto: endpointCatalog.map((endpoint) => endpoint.value),
+            "tech lead": ["/sourceandscreen/", "/screening/", "/feedback/", "/recruitment/"],
+            employee: ["/sourceandscreen/", "/screening/", "/feedback/", "/recruitment/"]
+        };
+
+        let authToken = localStorage.getItem(TOKEN_KEY) || "";
+        let dashboardState = null;
+
+        try {
+            const savedDashboard = localStorage.getItem(DASHBOARD_KEY);
+            dashboardState = savedDashboard ? JSON.parse(savedDashboard) : null;
+        } catch (error) {
+            dashboardState = null;
+        }
+
+        function getValue(id) {
+            return document.getElementById(id).value.trim();
+        }
+
+        function setStatus(message, type = "") {
+            const status = document.getElementById("status");
+            status.textContent = message;
+            status.className = `status${type ? ` ${type}` : ""}`;
+        }
+
+        function showResponseBox(message, isError = false) {
+            const result = document.getElementById("result");
+            const count = document.getElementById("count");
+            count.textContent = "0 rows";
+            result.innerHTML = `<div class="${isError ? "error-box" : "empty"}">${message}</div>`;
+        }
+
+        function updateAuthUi() {
+            const isLoggedIn = Boolean(authToken && dashboardState?.user);
+            const authState = document.getElementById("auth_state");
+            const authUser = document.getElementById("auth_user");
+            const authRole = document.getElementById("auth_role");
+            const logoutButton = document.getElementById("logout_button");
+            const loginPanel = document.getElementById("login_panel");
+            const queryPanel = document.getElementById("query_panel");
+
+            authState.textContent = isLoggedIn ? "Signed in" : "Not signed in";
+            authUser.textContent = `User: ${dashboardState?.user?.username || "-"}`;
+            authRole.textContent = `Role: ${dashboardState?.role || "-"}`;
+
+            logoutButton.classList.toggle("hidden", !isLoggedIn);
+            loginPanel.classList.toggle("section-hidden", isLoggedIn);
+            queryPanel.classList.toggle("section-hidden", !isLoggedIn);
+        }
+
+        function populateEndpointOptions() {
+            const select = document.getElementById("endpoint");
+            const allowedActions = dashboardState?.user?.allowed_actions || dashboardState?.allowed_actions || {};
+            const role = dashboardState?.role || "";
+            const roleAllowedEndpoints = new Set(frontendRoleEndpoints[role] || []);
+            const visibleEndpoints = endpointCatalog.filter((endpoint) => {
+                return allowedActions[endpoint.action] && roleAllowedEndpoints.has(endpoint.value);
+            });
+
+            if (visibleEndpoints.length === 0) {
+                select.innerHTML = '<option value="">No endpoints available for this role</option>';
+                return;
+            }
+
+            select.innerHTML = '<option value="">Select an endpoint</option>';
+            visibleEndpoints.forEach((endpoint) => {
+                const option = document.createElement("option");
+                option.value = endpoint.value;
+                option.textContent = endpoint.label;
+                select.appendChild(option);
+            });
+        }
+
+        function persistDashboardState(data) {
+            dashboardState = {
+                ...data,
+                allowed_actions: data?.user?.allowed_actions || data?.allowed_actions || {}
+            };
+            localStorage.setItem(DASHBOARD_KEY, JSON.stringify(dashboardState));
+            updateAuthUi();
+            populateEndpointOptions();
+        }
+
+        async function request(path, options = {}) {
+            const headers = new Headers(options.headers || {});
+
+            if (authToken) {
+                headers.set("Authorization", `Token ${authToken}`);
+            }
+
+            if (!headers.has("Content-Type") && options.body && !(options.body instanceof FormData)) {
+                headers.set("Content-Type", "application/json");
+            }
+
+            const response = await fetch(`${BASE_URL}${path}`, {
+                ...options,
+                headers
+            });
+
+            let payload = null;
+            try {
+                payload = await response.json();
+            } catch (error) {
+                payload = {
+                    success: false,
+                    error: true,
+                    message: "Unable to parse server response"
+                };
+            }
+
+            if (response.status === 401) {
+                logout(false);
+            }
+
+            return {
+                ok: response.ok,
+                status: response.status,
+                ...payload
+            };
+        }
+
+        function postJson(path, data) {
+            return request(path, {
+                method: "POST",
+                body: JSON.stringify(data)
+            });
+        }
+
+        function buildQuery(params) {
+            const search = new URLSearchParams();
+
+            Object.entries(params).forEach(([key, value]) => {
+                if (value !== "") {
+                    search.append(key, value);
+                }
+            });
+
+            const query = search.toString();
+            return query ? `?${query}` : "";
+        }
+
+        function normalizeRows(payload) {
+            if (Array.isArray(payload)) {
+                return payload;
+            }
+
+            if (payload && typeof payload === "object") {
+                return [payload];
+            }
+
+            return [];
+        }
+
+        function prettyCell(value) {
+            if (value === null || value === undefined) {
+                return "";
+            }
+
+            if (typeof value === "object") {
+                return JSON.stringify(value);
+            }
+
+            return String(value);
+        }
+
+        function renderTable(rows) {
+            const result = document.getElementById("result");
+            const count = document.getElementById("count");
+            count.textContent = `${rows.length} row${rows.length === 1 ? "" : "s"}`;
+
+            if (rows.length === 0) {
+                result.innerHTML = '<div class="empty">No data found for this query.</div>';
+                return;
+            }
+
+            const columns = Array.from(
+                rows.reduce((set, row) => {
+                    Object.keys(row || {}).forEach((key) => set.add(key));
+                    return set;
+                }, new Set())
+            );
+
+            const displayColumns = columns.map((column) => column === "id" ? "no" : column);
+
+            const head = displayColumns.map((column) => `<th>${column}</th>`).join("");
+            const body = rows.map((row, index) => {
+                const cells = columns.map((column) => {
+                    const value = column === "id" ? index + 1 : row[column];
+                    return `<td>${prettyCell(value)}</td>`;
+                }).join("");
+                return `<tr>${cells}</tr>`;
+            }).join("");
+
+            result.innerHTML = `
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>${head}</tr>
+                        </thead>
+                        <tbody>
+                            ${body}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        async function loadTable() {
+            const endpoint = getValue("endpoint");
+            const title = document.getElementById("title");
+
+            if (!authToken) {
+                showResponseBox("Login first to load data.", true);
+                setStatus("Login required", "error");
+                return;
+            }
+
+            if (!endpoint) {
+                showResponseBox("Select an endpoint first.");
+                setStatus("Select an endpoint", "");
+                return;
+            }
+
+            title.textContent = `Table Result: ${endpoint}`;
+            setStatus("Loading...");
+
+            try {
+                const payload = await request(endpoint);
+
+                if (!payload.ok || payload.error) {
+                    showResponseBox(prettyCell(payload.message || payload.data || "Request failed"), true);
+                    setStatus("Error", "error");
+                    return;
+                }
+
+                renderTable(normalizeRows(payload.data));
+                setStatus("Success", "success");
+            } catch (error) {
+                showResponseBox(error.message, true);
+                setStatus("Request failed", "error");
+            }
+        }
+
+        async function login() {
+            const response = await postJson("/login/", {
+                username: getValue("login_username"),
+                password: getValue("login_password")
+            });
+
+            if (!response?.success || !response?.data?.token) {
+                showResponseBox(prettyCell(response?.message || "Login failed"), true);
+                setStatus("Login failed", "error");
+                return response;
+            }
+
+            authToken = response.data.token;
+            localStorage.setItem(TOKEN_KEY, authToken);
+            await loadDashboard(response.data);
+            return response;
+        }
+
+        async function loadDashboard(loginData = null) {
+            if (!authToken) {
+                return null;
+            }
+
+            const response = await request("/dashboard/");
+            if (!response?.success || !response?.data) {
+                showResponseBox(prettyCell(response?.message || "Unable to load dashboard"), true);
+                setStatus("Dashboard failed", "error");
+                return response;
+            }
+
+            if (loginData?.allowed_actions) {
+                response.data.user = {
+                    ...response.data.user,
+                    allowed_actions: loginData.allowed_actions
+                };
+            }
+
+            persistDashboardState(response.data);
+            showResponseBox("Login successful. Select an endpoint to load data.");
+            setStatus("Ready", "");
+            return response;
+        }
+
+        function logout(showMessage = true) {
+            authToken = "";
+            dashboardState = null;
+            localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem(DASHBOARD_KEY);
+            updateAuthUi();
+            populateEndpointOptions();
+            if (showMessage) {
+                showResponseBox("Logged out successfully.");
+                setStatus("Logged out", "");
+            } else {
+                showResponseBox("Session expired. Please login again.", true);
+                setStatus("Session expired", "error");
+            }
+        }
+
+        document.getElementById("endpoint").addEventListener("change", loadTable);
+        document.addEventListener("DOMContentLoaded", async () => {
+            updateAuthUi();
+            populateEndpointOptions();
+
+            if (authToken) {
+                await loadDashboard();
+            } else {
+                showResponseBox("Login first to view API table data.");
+            }
+        });
+    </script>
+</body>
+</html>

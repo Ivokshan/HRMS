@@ -1,0 +1,2915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRMS API Dashboard</title>
+    <style>
+        :root {
+            --bg: #f6f0e6;
+            --panel: rgba(255, 250, 240, 0.95);
+            --panel-strong: #f2e4ca;
+            --text: #1f2933;
+            --muted: #5e6873;
+            --accent: #bc6538;
+            --accent-dark: #934824;
+            --accent-soft: #fff2e8;
+            --border: #dfc9ac;
+            --success: #275d38;
+            --error: #a12626;
+            --shadow: 0 20px 45px rgba(66, 42, 14, 0.12);
+            --shadow-soft: 0 8px 18px rgba(66, 42, 14, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            background:
+                radial-gradient(circle at top left, rgba(188, 101, 56, 0.18), transparent 28%),
+                radial-gradient(circle at top right, rgba(255, 240, 220, 0.55), transparent 22%),
+                linear-gradient(135deg, #f8f3eb 0%, #eee0c8 100%);
+            color: var(--text);
+        }
+
+        .page {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 34px 22px 52px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(255, 250, 240, 0.96), rgba(247, 238, 219, 0.94));
+            border: 1px solid rgba(220, 199, 170, 0.9);
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            padding: 30px 32px;
+            margin-bottom: 26px;
+        }
+
+        .hero h1 {
+            margin: 0 0 12px;
+            font-size: clamp(2.2rem, 4vw, 3.7rem);
+            line-height: 0.95;
+            letter-spacing: -0.03em;
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 760px;
+            color: var(--muted);
+            font-size: 1.02rem;
+            line-height: 1.7;
+        }
+
+        .layout {
+            display: grid;
+            gap: 22px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid rgba(220, 199, 170, 0.9);
+            border-radius: 26px;
+            box-shadow: var(--shadow);
+            padding: 24px 24px 22px;
+            min-height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 5px;
+            background: linear-gradient(90deg, rgba(188, 101, 56, 0.9), rgba(242, 203, 162, 0.35));
+        }
+
+        .panel-wide {
+            grid-column: 1 / -1;
+        }
+
+        .panel h2 {
+            margin: 0 0 18px;
+            font-size: 1.38rem;
+            letter-spacing: -0.02em;
+        }
+
+        .panel h3 {
+            margin: 18px 0 12px;
+            font-size: 1rem;
+            color: var(--accent-dark);
+        }
+
+        .response-panel {
+            grid-column: 1 / -1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .section-hidden {
+            display: none;
+        }
+
+        .auth-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(220, 199, 170, 0.9);
+        }
+
+        .auth-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            border: 1px solid var(--border);
+            color: var(--accent-dark);
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px 16px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .stat-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.82rem;
+            margin-bottom: 4px;
+        }
+
+        .stat-card strong {
+            font-size: 1.65rem;
+            line-height: 1;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 16px;
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.82rem;
+            color: var(--muted);
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            padding: 12px 14px;
+            font: inherit;
+        }
+
+        input,
+        select {
+            background: rgba(255, 255, 255, 0.96);
+            color: var(--text);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        input::placeholder {
+            color: #9a8470;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: rgba(188, 101, 56, 0.95);
+            box-shadow: 0 0 0 4px rgba(188, 101, 56, 0.14);
+            background: #fff;
+        }
+
+        button {
+            border: none;
+            background: var(--accent);
+            color: #fffaf0;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        button:hover {
+            background: var(--accent-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 20px rgba(148, 72, 36, 0.18);
+        }
+
+        .button-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .button-row.wide {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .response-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .status {
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+
+        .status.success {
+            color: var(--success);
+        }
+
+        .status.error {
+            color: var(--error);
+        }
+
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            padding: 18px 20px;
+            border-radius: 18px;
+            background: #24180f;
+            color: #f9ecd7;
+            min-height: 180px;
+            overflow: auto;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.9rem;
+            line-height: 1.55;
+        }
+
+        .hint {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .table-wrap {
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: #fffdf8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        thead {
+            background: var(--panel-strong);
+        }
+
+        th,
+        td {
+            padding: 12px 14px;
+            text-align: left;
+            vertical-align: top;
+            border-bottom: 1px solid #eadcca;
+            font-size: 0.95rem;
+        }
+
+        th {
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: rgba(246, 234, 213, 0.42);
+        }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .meta p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .clock-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .clock-grid.single {
+            grid-template-columns: 1fr;
+        }
+
+        .clock-card {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .clock-card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .clock-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+
+        .clock-badge.in {
+            background: #e8f6eb;
+            border-color: #bcdcc5;
+            color: var(--success);
+        }
+
+        .clock-badge.out {
+            background: #fff1e8;
+            border-color: #edcfba;
+            color: var(--accent-dark);
+        }
+
+        .clock-meta {
+            display: grid;
+            gap: 10px;
+        }
+
+        .calendar-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 16px;
+        }
+
+        .calendar-toolbar .field {
+            min-width: 220px;
+            flex: 1;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .calendar-weekday,
+        .calendar-day {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px;
+            min-height: 120px;
+        }
+
+        .calendar-weekday {
+            min-height: auto;
+            font-weight: 700;
+            text-align: center;
+            background: var(--panel-strong);
+        }
+
+        .calendar-day.empty {
+            background: rgba(255, 250, 240, 0.45);
+        }
+
+        .calendar-date {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .calendar-events {
+            display: grid;
+            gap: 6px;
+        }
+
+        .calendar-event {
+            border-radius: 12px;
+            padding: 6px 8px;
+            font-size: 0.82rem;
+            line-height: 1.35;
+            border: 1px solid var(--border);
+            background: #fff8ef;
+        }
+
+        .calendar-event.holiday {
+            background: #fff0d9;
+            color: var(--accent-dark);
+        }
+
+        .calendar-event.leave {
+            background: #eaf2ff;
+            color: #234a7d;
+        }
+
+        .calendar-event.present {
+            background: #eaf6ec;
+            color: var(--success);
+        }
+
+        .calendar-event.absent {
+            background: #fff1f1;
+            color: var(--error);
+        }
+
+        .empty,
+        .error-box {
+            padding: 20px;
+            border-radius: 18px;
+            background: #fff7f2;
+            border: 1px solid #efddcb;
+            color: var(--muted);
+        }
+
+        .error-box {
+            color: var(--error);
+        }
+
+        @media (max-width: 980px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .grid,
+            .button-row,
+            .button-row.wide,
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .clock-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page {
+                padding: 20px 14px 32px;
+            }
+
+            .hero,
+            .panel {
+                padding: 18px;
+                border-radius: 18px;
+            }
+
+            pre {
+                min-height: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <section class="hero">
+            <h1>HRMS API Dashboard</h1>
+            <p>
+                Sign in first, then this page will load your dashboard and show only the sections that
+                match your role. All API calls are sent from the same Django origin using your token.
+            </p>
+            <div class="auth-strip">
+                <div class="auth-meta">
+                    <div class="pill" id="auth_state">Not signed in</div>
+                    <div id="auth_user">User: -</div>
+                    <div id="auth_role">Role: -</div>
+                </div>
+                <button type="button" id="logout_button" class="hidden" onclick="logout()">Logout</button>
+            </div>
+        </section>
+
+        <div class="layout">
+                <section class="panel panel-wide" id="login_panel">
+                    <h2>Login</h2>
+                    <div class="grid">
+                        <div class="field"><label for="login_username">Username</label><input id="login_username" placeholder="manager01"></div>
+                        <div class="field"><label for="login_password">Password</label><input id="login_password" type="password" placeholder="12345678"></div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="login()">Login</button>
+                        <button type="button" onclick="loadDashboard()">Refresh Dashboard</button>
+                    </div>
+                    <p class="hint" style="margin-bottom: 0;"><a href="/api/forgot-password-page/">Forgot password?</a></p>
+                    <p class="hint">Use a valid username and password, then the page will pull <code>/api/dashboard/</code> and unlock the panels for that role.</p>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="clock_panel">
+                    <h2>Clock</h2>
+                    <div class="clock-grid" id="clock_grid">
+                        <div class="clock-card" id="clock_status_card">
+                            <div id="clock_status_badge" class="clock-badge out">Clocked Out</div>
+                            <p id="clock_status_message">Login to check your clock-in status.</p>
+                        </div>
+                        <div class="clock-card clock-meta" id="clock_actions_card">
+                            <div class="button-row">
+                                <button type="button" id="clock_in_button" onclick="clockIn()">Clock In</button>
+                                <button type="button" id="clock_out_button" onclick="clockOut()">Clock Out</button>
+                            </div>
+                            <p id="clock_hint" class="hint" style="margin-top: 0;">Clock in when you start work and clock out before you leave for the day.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="dashboard_panel">
+                    <h2>Dashboard Summary</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card hidden" id="active_member_card"><span>Active Members</span><strong id="stat_active_members">0</strong></div>
+                        <div class="stat-card hidden" id="inactive_member_card"><span>Non Active Members</span><strong id="stat_inactive_members">0</strong></div>
+                        <div class="stat-card"><span>Staff Requests</span><strong id="stat_visible_staff_requests">0</strong></div>
+                        <div class="stat-card"><span>Candidates</span><strong id="stat_visible_candidates">0</strong></div>
+                        <div class="stat-card"><span>Screenings</span><strong id="stat_visible_screenings">0</strong></div>
+                        <div class="stat-card"><span>Feedback Records</span><strong id="stat_visible_feedback_records">0</strong></div>
+                        <div class="stat-card"><span>Recruitment Records</span><strong id="stat_visible_recruitment_records">0</strong></div>
+                    </div>
+                    <p class="hint" id="dashboard_hint">Login to load your role-based summary.</p>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="attendance_calendar_panel">
+                    <div class="meta">
+                        <h2 style="margin: 0;">Attendance Calendar</h2>
+                        <p id="attendance_calendar_meta">Choose a month to load calendar events.</p>
+                    </div>
+                    <div class="calendar-toolbar">
+                        <div class="field">
+                            <label for="attendance_month">Month</label>
+                            <input id="attendance_month" type="month">
+                        </div>
+                        <button type="button" onclick="loadAttendanceCalendar()">Load Calendar</button>
+                    </div>
+                    <div id="attendance_calendar_result" class="empty">Login to view attendance, holidays, and leave in calendar form.</div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="data_explorer_section">
+                    <h2>Data Explorer</h2>
+                    <div class="grid">
+                        <div class="field full">
+                            <label for="data_explorer_selector">Choose a GET API</label>
+                            <select id="data_explorer_selector">
+                                <option value="">Select a GET API</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="hint" id="data_explorer_hint">Choose a GET API to view the visible records in table format.</p>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="data_table_panel">
+                    <div class="meta">
+                        <h2 id="data_table_title" style="margin: 0;">Table Result</h2>
+                        <p id="data_table_count">0 rows</p>
+                    </div>
+                    <div id="data_table_result" class="empty">Choose a GET API from Data Explorer.</div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="action_selector_panel">
+                    <h2>Action Workspace</h2>
+                    <div class="grid">
+                        <div class="field full">
+                            <label for="action_selector">Choose an Action</label>
+                            <select id="action_selector">
+                                <option value="">Select an action</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="hint" id="action_selector_hint">Choose one action to open its form.</p>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="staff_request_section">
+                    <h2>Create Staff Request</h2>
+                    <div class="grid">
+                        <div class="field"><label for="job_id">Job ID</label><input id="job_id" placeholder="JOB001"></div>
+                        <div class="field">
+                            <label for="team_type">Team Type</label>
+                            <select id="team_type">
+                                <option value="">Loading team types...</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="project_name">Project Name</label><input id="project_name" placeholder="Internal HRMS"></div>
+                        <div class="field"><label for="start_date">Start Date</label><input id="start_date" type="date"></div>
+                        <div class="field"><label for="employee_role">Employee Role</label><input id="employee_role" placeholder="Backend Developer"></div>
+                        <div class="field"><label for="experience">Experience</label><input id="experience" type="number" placeholder="3"></div>
+                        <div class="field">
+                            <label for="employee_type">Employee Type</label>
+                            <select id="employee_type">
+                                <option value="">Loading employee types...</option>
+                            </select>
+                        </div>
+                        <div class="field full"><label for="key_skill">Key Skill</label><input id="key_skill" placeholder="Django, REST API"></div>
+                        <div class="field"><label for="positions">Positions</label><input id="positions" type="number" placeholder="1"></div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="createJob()">Create Job</button>
+                        <button type="button" onclick="loadStaffRequestOptions()">Refresh Options</button>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="sourcing_section">
+                    <h2>Sourcing</h2>
+                    <div class="grid">
+                        <div class="field"><label for="candidate_name">Candidate Name</label><input id="candidate_name" placeholder="Jane Doe"></div>
+                        <div class="field">
+                            <label for="candidate_job_id">Staff Request</label>
+                            <select id="candidate_job_id">
+                                <option value="">Loading approved staff requests...</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="mobile_no">Mobile No</label><input id="mobile_no" placeholder="94770000000"></div>
+                        <div class="field"><label for="email_id">Email</label><input id="email_id" type="email" placeholder="jane@example.com"></div>
+                        <div class="field full"><label for="cv">CV File</label><input id="cv" type="file" accept=".pdf,.doc,.docx"></div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="addCandidate()">Add Candidate</button>
+                        <button type="button" onclick="loadStaffRequestChoices()">Refresh Staff Requests</button>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="screening_section">
+                    <h2>Screening</h2>
+                    <div class="grid">
+                        <div class="field full">
+                            <label for="screen_candidate_id">Candidate</label>
+                            <select id="screen_candidate_id">
+                                <option value="">Loading available candidates...</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="source_id">Source</label>
+                            <select id="source_id">
+                                <option value="">Loading sources...</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="total_experience">Total Experience</label><input id="total_experience" type="number" placeholder="4"></div>
+                        <div class="field"><label for="relevent_experience">Relevant Experience</label><input id="relevent_experience" type="number" placeholder="3"></div>
+                        <div class="field"><label for="current_ctc">Current CTC</label><input id="current_ctc" type="number" placeholder="80000"></div>
+                        <div class="field"><label for="expected_ctc">Expected CTC</label><input id="expected_ctc" type="number" placeholder="100000"></div>
+                        <div class="field"><label for="lead_team">Lead Team</label><input id="lead_team" type="number" placeholder="1"></div>
+                        <div class="field"><label for="year_of_passing">Year Of Passing</label><input id="year_of_passing" type="date"></div>
+                        <div class="field"><label for="current_employer">Current Employer</label><input id="current_employer" placeholder="ABC Tech"></div>
+                        <div class="field"><label for="location">Location</label><input id="location" placeholder="Colombo"></div>
+                        <div class="field"><label for="interview_availability">Interview Availability</label><input id="interview_availability" type="date"></div>
+                        <div class="field"><label for="interviewer">Interviewer User ID</label><input id="interviewer" placeholder="1"></div>
+                        <div class="field"><label for="decision">Decision</label>
+                            <select id="decision">
+                                <option value="pass">Pass</option>
+                                <option value="reject">Reject</option>
+                                <option value="hire">Hire</option>
+                            </select>
+                        </div>
+                        <div class="field full"><label for="screening_rejection_reason">Rejection Reason</label><input id="screening_rejection_reason" maxlength="500" placeholder="Required only when rejecting"></div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="screenCandidate()">Submit Screening</button>
+                        <button type="button" onclick="loadScreeningDependencies()">Refresh Options</button>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="feedback_section">
+                    <h2>Feedback</h2>
+                    <div class="grid">
+                        <div class="field full">
+                            <label for="feedback_candidate_id">Candidate</label>
+                            <select id="feedback_candidate_id">
+                                <option value="">Loading feedback candidates...</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="candidate_status">Candidate Status</label><input id="candidate_status" placeholder="2 = Hired, 3 = Rejected"></div>
+                        <div class="field full"><label for="feedback_rejection_reason">Rejection Reason</label><input id="feedback_rejection_reason" maxlength="500" placeholder="Required only when rejecting"></div>
+                        <div class="field"><label for="professionalism">Professionalism</label>
+                            <select id="professionalism">
+                                <option value="1">Poor</option>
+                                <option value="2">Fair</option>
+                                <option value="3">Average</option>
+                                <option value="4">Good</option>
+                                <option value="5">Excellent</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="technical_skills">Technical Skills</label>
+                            <select id="technical_skills">
+                                <option value="1">Poor</option>
+                                <option value="2">Fair</option>
+                                <option value="3">Average</option>
+                                <option value="4">Good</option>
+                                <option value="5">Excellent</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="communication">Communication</label>
+                            <select id="communication">
+                                <option value="1">Poor</option>
+                                <option value="2">Fair</option>
+                                <option value="3">Average</option>
+                                <option value="4">Good</option>
+                                <option value="5">Excellent</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="level_of_interest">Level Of Interest</label>
+                            <select id="level_of_interest">
+                                <option value="1">Poor</option>
+                                <option value="2">Fair</option>
+                                <option value="3">Average</option>
+                                <option value="4">Good</option>
+                                <option value="5">Excellent</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="learning_ability">Learning Ability</label>
+                            <select id="learning_ability">
+                                <option value="1">Poor</option>
+                                <option value="2">Fair</option>
+                                <option value="3">Average</option>
+                                <option value="4">Good</option>
+                                <option value="5">Excellent</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="confidence">Confidence</label>
+                            <select id="confidence">
+                                <option value="1">Poor</option>
+                                <option value="2">Fair</option>
+                                <option value="3">Average</option>
+                                <option value="4">Good</option>
+                                <option value="5">Excellent</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="attitude">Attitude</label>
+                            <select id="attitude">
+                                <option value="1">Poor</option>
+                                <option value="2">Fair</option>
+                                <option value="3">Average</option>
+                                <option value="4">Good</option>
+                                <option value="5">Excellent</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="submitFeedback()">Submit Feedback</button>
+                        <button type="button" onclick="loadFeedbackCandidates()">Refresh Candidates</button>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="cto_approval_section">
+                    <h2>CTO Approval</h2>
+                    <div class="grid">
+                        <div class="field full">
+                            <label for="cto_staff_request_id">Staff Request</label>
+                            <select id="cto_staff_request_id">
+                                <option value="">Loading staff requests...</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="cto_user_id">CTO User ID</label><input id="cto_user_id" placeholder="3" readonly></div>
+                        <div class="field"><label for="cto_status">CTO Approval</label>
+                            <select id="cto_status">
+                                <option value="1">Approved</option>
+                                <option value="2">Rejected</option>
+                                <option value="3">Pending</option>
+                            </select>
+                        </div>
+                        <div class="field full"><label for="cto_rejection_reason">Rejection Reason</label><input id="cto_rejection_reason" maxlength="500" placeholder="Required only when rejecting"></div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="approveStaffRequest()">Save CTO Approval</button>
+                        <button type="button" onclick="loadCtoApprovalStaffRequests()">Refresh Staff Requests</button>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="recruitment_section">
+                    <h2>Recruitment</h2>
+                    <div class="grid">
+                        <div class="field full">
+                            <label for="recruitment_candidate">Candidate</label>
+                            <select id="recruitment_candidate">
+                                <option value="">Loading recruitment candidates...</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="payslip_verification">Payslip Verification</label>
+                            <select id="payslip_verification">
+                                <option value="true">True</option>
+                                <option value="false">False</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="onboarding">Onboarding</label>
+                            <select id="onboarding">
+                                <option value="true">True</option>
+                                <option value="false">False</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="asset_request">Asset Request</label>
+                            <select id="asset_request">
+                                <option value="true">True</option>
+                                <option value="false">False</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="submitRecruitment()">Save Recruitment</button>
+                        <button type="button" onclick="loadRecruitmentCandidates()">Refresh Candidates</button>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="offer_letter_section">
+                    <h2>Generate Offer Letter</h2>
+                    <div class="grid">
+                        <div class="field full">
+                            <label for="offer_letter_candidate">Candidate</label>
+                            <select id="offer_letter_candidate">
+                                <option value="">Loading recruitment candidates...</option>
+                            </select>
+                        </div>
+                        <div class="field full"><label for="offer_letter_position">Offer Letter Position</label><input id="offer_letter_position" placeholder="Backend Developer"></div>
+                        <div class="field"><label for="offer_letter_amount_per_annum">Annual Salary</label><input id="offer_letter_amount_per_annum" type="number" step="0.01" placeholder="1800000"></div>
+                        <div class="field"><label for="offer_letter_joining_date">Joining Date</label><input id="offer_letter_joining_date" type="date"></div>
+                        <div class="field"><label for="offer_letter_deadline">Response Deadline</label><input id="offer_letter_deadline" type="date"></div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="generateOfferLetter()">Generate Offer Letter</button>
+                        <button type="button" onclick="loadRecruitmentCandidates()">Refresh Candidates</button>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="create_user_section">
+                    <h2>Create User</h2>
+                    <div class="grid">
+                        <div class="field full">
+                            <label for="user_candidate">Eligible Candidate</label>
+                            <select id="user_candidate">
+                                <option value="">Loading eligible candidates...</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="role_id">Role</label>
+                            <select id="role_id">
+                                <option value="">Loading roles...</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="manager_id" id="manager_assignment_label">Manager</label>
+                            <select id="manager_id">
+                                <option value="">Loading managers...</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="username">Username</label><input id="username" placeholder="jane.doe"></div>
+                        <div class="field"><label for="user_email">Email</label><input id="user_email" type="email" placeholder="jane.doe@example.com"></div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="createUser()">Create User</button>
+                        <button type="button" onclick="loadEligibleCandidates()">Refresh Eligible Candidates</button>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="leave_request_section">
+                    <h2>Request Leave</h2>
+                    <div class="grid">
+                        <div class="field"><label for="leave_start_date">Start Date</label><input id="leave_start_date" type="date"></div>
+                        <div class="field"><label for="leave_end_date">End Date</label><input id="leave_end_date" type="date"></div>
+                        <div class="field">
+                            <label for="leave_type">Leave Type</label>
+                            <select id="leave_type">
+                                <option value="">Loading leave types...</option>
+                            </select>
+                        </div>
+                        <div class="field" id="permission_hours_field" style="display: none;">
+                            <label for="permission_hours">Requested Hours</label>
+                            <input id="permission_hours" type="number" min="0.5" max="3" step="0.5" placeholder="2">
+                        </div>
+                        <div class="field full"><label for="leave_reason">Reason</label><input id="leave_reason" placeholder="Medical appointment"></div>
+                    </div>
+                    <pre id="leave_balance_summary" class="mini-output">Leave balances will appear here.</pre>
+                    <div class="button-row">
+                        <button type="button" onclick="submitLeaveRequest()">Submit Leave Request</button>
+                        <button type="button" onclick="loadLeaveRequests()">Refresh Leave Requests</button>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="holiday_section">
+                    <h2>Manage Holidays</h2>
+                    <div class="grid">
+                        <div class="field"><label for="holiday_name">Holiday Name</label><input id="holiday_name" placeholder="Vesak Poya Day"></div>
+                        <div class="field"><label for="holiday_date">Date</label><input id="holiday_date" type="date"></div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="createHoliday()">Create Holiday</button>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="leave_type_config_section">
+                    <h2>Leave Type Config</h2>
+                    <div class="grid">
+                        <div class="field">
+                            <label for="leave_type_config_id">Existing Leave Type</label>
+                            <select id="leave_type_config_id">
+                                <option value="">Create new leave type</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="leave_type_config_name">Name</label><input id="leave_type_config_name" placeholder="Casual Leave"></div>
+                        <div class="field">
+                            <label for="leave_type_config_unit">Unit</label>
+                            <select id="leave_type_config_unit">
+                                <option value="days">Days</option>
+                                <option value="hours">Hours</option>
+                            </select>
+                        </div>
+                        <div class="field"><label for="leave_type_config_allowance">Allowance</label><input id="leave_type_config_allowance" type="number" min="0" step="0.5" placeholder="21"></div>
+                        <div class="field"><label for="leave_type_config_monthly">Monthly Limit</label><input id="leave_type_config_monthly" type="number" min="0" step="0.5" placeholder="0 for unlimited"></div>
+                        <div class="field"><label for="leave_type_config_consecutive">Consecutive Limit</label><input id="leave_type_config_consecutive" type="number" min="0" step="1" placeholder="0 for unlimited"></div>
+                        <div class="field">
+                            <label for="leave_type_config_employee_group">Employee Group</label>
+                            <select id="leave_type_config_employee_group">
+                                <option value="regular">Regular Users</option>
+                                <option value="intern">Interns</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="saveLeaveRequestType()">Save Leave Type</button>
+                        <button type="button" onclick="loadLeaveRequestTypes()">Refresh Leave Types</button>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="leave_config_section">
+                    <h2>Leave Approval Config</h2>
+                    <p class="helper-text">Approvals are derived automatically from employee mapping. Example: employee -> tech lead -> manager -> HR.</p>
+                    <div class="grid">
+                        <div class="field">
+                            <label for="leave_config_request_type">Request Type</label>
+                            <select id="leave_config_request_type">
+                                <option value="">Loading leave types...</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="leave_config_level">Approval Level</label>
+                            <input id="leave_config_level" type="number" min="1" max="3" value="1">
+                        </div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="saveLeaveApprovalConfig()">Save Leave Config</button>
+                        <button type="button" onclick="loadUserMappings()">Refresh User Mapping</button>
+                    </div>
+                </section>
+
+                <section class="panel panel-wide section-hidden" id="leave_approval_section">
+                    <h2>Approve Leave</h2>
+                    <div class="grid">
+                        <div class="field full">
+                            <label for="leave_request_id">Pending Leave Request</label>
+                            <select id="leave_request_id">
+                                <option value="">Loading leave requests...</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="leave_decision">Decision</label>
+                            <select id="leave_decision">
+                                <option value="">Select a decision</option>
+                                <option value="approved">Approve</option>
+                                <option value="rejected">Reject</option>
+                            </select>
+                        </div>
+                        <div class="field full"><label for="leave_rejection_reason">Rejection Reason</label><input id="leave_rejection_reason" maxlength="500" placeholder="Required only when rejecting"></div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" onclick="approveLeaveRequest()">Submit Decision</button>
+                        <button type="button" onclick="loadPendingLeaveRequests()">Refresh Pending Requests</button>
+                    </div>
+                </section>
+
+                <section class="panel response-panel">
+                    <div class="response-header">
+                        <h2>API Response</h2>
+                        <div id="status" class="status">Ready</div>
+                    </div>
+                    <pre id="response">{
+  "message": "POST responses will appear here."
+}</pre>
+                </section>
+        </div>
+    </div>
+
+    <script>
+        const API_HOST = window.location.protocol === "file:"
+            ? "http://127.0.0.1:8000"
+            : window.location.origin;
+        const RECRUITMENT_API_HOST = window.location.protocol === "file:"
+            ? "http://127.0.0.1:8001"
+            : `${window.location.protocol}//${window.location.hostname}:8001`;
+
+        const BASE_URL = `${API_HOST}/api`;
+        const RECRUITMENT_BASE_URL = `${RECRUITMENT_API_HOST}/api`;
+        const TOKEN_KEY = "hrms_token";
+        const DASHBOARD_KEY = "hrms_dashboard";
+        const RECRUITMENT_PATHS = new Set([
+            "/staffrequest/",
+            "/sourceandscreen/",
+            "/screening/",
+            "/feedback/",
+            "/recruitment/",
+            "/recruitment/offer-letter/",
+            "/roles/",
+            "/teamtype/",
+            "/employee-types/",
+            "/priorities/",
+            "/screening-statuses/",
+            "/source/",
+            "/ctoapproval/"
+        ]);
+        let authToken = localStorage.getItem(TOKEN_KEY) || "";
+        let dashboardState = null;
+
+        try {
+            dashboardState = JSON.parse(localStorage.getItem(DASHBOARD_KEY) || "null");
+        } catch (error) {
+            dashboardState = null;
+        }
+
+        function getApiBase(path) {
+            if (RECRUITMENT_PATHS.has(path)) {
+                return RECRUITMENT_BASE_URL;
+            }
+
+            return BASE_URL;
+        }
+
+        let cachedRoles = [];
+        let cachedLeaveRequestTypes = [];
+        let cachedLeaveBalances = null;
+
+        const ROLE_SECTIONS = {
+            manager: ["dashboard_panel", "clock_panel", "data_explorer_section", "data_table_panel", "action_selector_panel"],
+            hr: ["dashboard_panel", "clock_panel", "data_explorer_section", "data_table_panel", "action_selector_panel"],
+            cto: ["dashboard_panel", "clock_panel", "data_explorer_section", "data_table_panel", "action_selector_panel"],
+            "tech lead": ["dashboard_panel", "clock_panel", "data_explorer_section", "data_table_panel", "action_selector_panel"],
+            employee: ["clock_panel", "data_explorer_section", "data_table_panel", "action_selector_panel"]
+        };
+
+        const ROLE_ACTIONS = {
+            manager: ["staffrequest", "feedback"],
+            hr: ["staffrequest", "sourceandscreen", "screening", "feedback", "recruitment", "usercreate", "ctoapproval"],
+            cto: ["staffrequest", "sourceandscreen", "screening", "feedback", "recruitment", "usercreate", "ctoapproval"],
+            "tech lead": ["sourceandscreen", "screening", "feedback", "recruitment"],
+            employee: ["sourceandscreen", "screening", "feedback", "recruitment"]
+        };
+
+        const ACTION_OPTIONS_BY_ROLE = {
+            manager: [
+                { value: "staff_request_section", label: "Create Staff Request" },
+                { value: "feedback_section", label: "Submit Feedback" },
+                { value: "leave_request_section", label: "Request Leave" },
+                { value: "leave_approval_section", label: "Approve Leave" }
+            ],
+            hr: [
+                { value: "sourcing_section", label: "Sourcing" },
+                { value: "screening_section", label: "Screening" },
+                { value: "recruitment_section", label: "Recruitment" },
+                { value: "offer_letter_section", label: "Generate Offer Letter" },
+                { value: "create_user_section", label: "Create User" },
+                { value: "leave_type_config_section", label: "Leave Type Config" },
+                { value: "leave_config_section", label: "Leave Approval Config" },
+                { value: "holiday_section", label: "Manage Holidays" },
+                { value: "leave_request_section", label: "Request Leave" },
+                { value: "leave_approval_section", label: "Approve Leave" }
+            ],
+            cto: [
+                { value: "cto_approval_section", label: "CTO Approval" },
+                { value: "leave_request_section", label: "Request Leave" },
+                { value: "leave_approval_section", label: "Approve Leave" }
+            ],
+            "tech lead": [
+                { value: "leave_request_section", label: "Request Leave" },
+                { value: "leave_approval_section", label: "Approve Leave" }
+            ],
+            employee: [
+                { value: "leave_request_section", label: "Request Leave" }
+            ]
+        };
+
+        const EXPLORER_OPTIONS_BY_ROLE = {
+            manager: [
+                { value: "/clock/", label: "Attendance" },
+                { value: "/attendance/calendar/", label: "Attendance Calendar" },
+                { value: "/leave-requests/", label: "Leave Requests" },
+                { value: "/user-mapping/", label: "User Mapping" },
+                { value: "/holidays/", label: "Holidays" },
+                { value: "/staffrequest/", label: "Staff Requests" },
+                { value: "/sourceandscreen/", label: "Candidates" },
+                { value: "/feedback/", label: "Feedback" }
+            ],
+            hr: [
+                { value: "/clock/", label: "Attendance" },
+                { value: "/attendance/calendar/", label: "Attendance Calendar" },
+                { value: "/leave-requests/", label: "Leave Requests" },
+                { value: "/user-mapping/", label: "User Mapping" },
+                { value: "/holidays/", label: "Holidays" },
+                { value: "/staffrequest/", label: "Staff Requests" },
+                { value: "/sourceandscreen/", label: "Candidates" },
+                { value: "/screening/", label: "Screenings" },
+                { value: "/feedback/", label: "Feedback" },
+                { value: "/recruitment/", label: "Recruitment" },
+                { value: "/usercreate/", label: "Users" },
+                { value: "/leave-request-types/", label: "Leave Request Types" },
+                { value: "/leave-approval-configs/", label: "Leave Approval Configs" },
+                { value: "/ctoapproval/", label: "CTO Approvals" },
+                { value: "/roles/", label: "Roles" },
+                { value: "/employee-types/", label: "Employee Types" },
+                { value: "/priorities/", label: "Priorities" },
+                { value: "/screening-statuses/", label: "Screening Statuses" },
+                { value: "/teamtype/", label: "Team Types" },
+                { value: "/source/", label: "Sources" }
+            ],
+            cto: [
+                { value: "/clock/", label: "Attendance" },
+                { value: "/attendance/calendar/", label: "Attendance Calendar" },
+                { value: "/leave-requests/", label: "Leave Requests" },
+                { value: "/user-mapping/", label: "User Mapping" },
+                { value: "/holidays/", label: "Holidays" },
+                { value: "/staffrequest/", label: "Staff Requests" },
+                { value: "/sourceandscreen/", label: "Candidates" },
+                { value: "/screening/", label: "Screenings" },
+                { value: "/feedback/", label: "Feedback" },
+                { value: "/recruitment/", label: "Recruitment" },
+                { value: "/usercreate/", label: "Users" },
+                { value: "/ctoapproval/", label: "CTO Approvals" },
+                { value: "/roles/", label: "Roles" },
+                { value: "/employee-types/", label: "Employee Types" },
+                { value: "/priorities/", label: "Priorities" },
+                { value: "/screening-statuses/", label: "Screening Statuses" },
+                { value: "/teamtype/", label: "Team Types" },
+                { value: "/source/", label: "Sources" }
+            ],
+            "tech lead": [
+                { value: "/clock/", label: "Attendance" },
+                { value: "/attendance/calendar/", label: "Attendance Calendar" },
+                { value: "/leave-requests/", label: "Leave Requests" },
+                { value: "/user-mapping/", label: "User Mapping" },
+                { value: "/holidays/", label: "Holidays" },
+                { value: "/sourceandscreen/", label: "Candidates" },
+                { value: "/screening/", label: "Screenings" },
+                { value: "/feedback/", label: "Feedback" },
+                { value: "/recruitment/", label: "Recruitment" }
+            ],
+            employee: [
+                { value: "/clock/", label: "Attendance" },
+                { value: "/attendance/calendar/", label: "Attendance Calendar" },
+                { value: "/leave-requests/", label: "Leave Requests" },
+                { value: "/user-mapping/", label: "User Mapping" },
+                { value: "/holidays/", label: "Holidays" }
+            ]
+        };
+
+        const ACTION_SECTION_IDS = [
+            "staff_request_section",
+            "sourcing_section",
+            "screening_section",
+            "feedback_section",
+            "cto_approval_section",
+            "recruitment_section",
+            "offer_letter_section",
+            "create_user_section",
+            "leave_request_section",
+            "leave_type_config_section",
+            "leave_config_section",
+            "holiday_section",
+            "leave_approval_section"
+        ];
+
+        const CONTROLLED_SECTION_IDS = [
+            "dashboard_panel",
+            "clock_panel",
+            "data_explorer_section",
+            "data_table_panel",
+            "action_selector_panel",
+            "staff_request_section",
+            "sourcing_section",
+            "screening_section",
+            "feedback_section",
+            "cto_approval_section",
+            "recruitment_section",
+            "offer_letter_section",
+            "create_user_section",
+            "leave_request_section",
+            "leave_type_config_section",
+            "leave_config_section",
+            "holiday_section",
+            "leave_approval_section"
+        ];
+
+        function getValue(id) {
+            return document.getElementById(id).value.trim();
+        }
+
+        function normalizeRole(role) {
+            return String(role || "").trim().toLowerCase();
+        }
+
+        function getAuthHeaders(extraHeaders = {}) {
+            const headers = { ...extraHeaders };
+            if (authToken) {
+                headers.Authorization = `Token ${authToken}`;
+            }
+            return headers;
+        }
+
+        function setSectionVisibility(role) {
+            const visibleIds = new Set(ROLE_SECTIONS[role] || []);
+
+            CONTROLLED_SECTION_IDS.forEach((sectionId) => {
+                const section = document.getElementById(sectionId);
+                if (!section) {
+                    return;
+                }
+
+                if (visibleIds.has(section.id)) {
+                    section.classList.remove("section-hidden");
+                } else {
+                    section.classList.add("section-hidden");
+                }
+            });
+
+            ACTION_SECTION_IDS.forEach((sectionId) => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    section.classList.add("section-hidden");
+                }
+            });
+        }
+
+        function populateActionOptions(role) {
+            const select = document.getElementById("action_selector");
+            const hint = document.getElementById("action_selector_hint");
+            const options = ACTION_OPTIONS_BY_ROLE[role] || [];
+
+            select.innerHTML = '<option value="">Select an action</option>';
+
+            if (options.length === 0) {
+                hint.textContent = "No create or update actions are available for this role.";
+                return;
+            }
+
+            options.forEach((optionConfig) => {
+                const option = document.createElement("option");
+                option.value = optionConfig.value;
+                option.textContent = optionConfig.label;
+                select.appendChild(option);
+            });
+
+            hint.textContent = "Choose one action to open its form.";
+        }
+
+        function showSelectedActionSection() {
+            ACTION_SECTION_IDS.forEach((sectionId) => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    section.classList.add("section-hidden");
+                }
+            });
+
+            const selectedSectionId = document.getElementById("action_selector").value;
+            if (!selectedSectionId) {
+                return;
+            }
+
+            const selectedSection = document.getElementById(selectedSectionId);
+            if (selectedSection) {
+                selectedSection.classList.remove("section-hidden");
+            }
+        }
+
+        function updateDashboardSummary(summary = {}) {
+            const summaryKeys = [
+                "active_members",
+                "inactive_members",
+                "visible_staff_requests",
+                "visible_candidates",
+                "visible_screenings",
+                "visible_feedback_records",
+                "visible_recruitment_records"
+            ];
+
+            summaryKeys.forEach((key) => {
+                const node = document.getElementById(`stat_${key}`);
+                if (node) {
+                    node.textContent = summary[key] ?? 0;
+                }
+            });
+        }
+
+        function countRows(response) {
+            if (!response?.success) {
+                return 0;
+            }
+
+            if (Array.isArray(response.data)) {
+                return response.data.length;
+            }
+
+            if (response?.data && typeof response.data === "object") {
+                return 1;
+            }
+
+            return 0;
+        }
+
+        async function refreshDashboardSummary() {
+            if (!dashboardState?.user) {
+                return;
+            }
+
+            const [
+                usersResponse,
+                activeClockResponse,
+                staffRequestsResponse,
+                candidatesResponse,
+                screeningsResponse,
+                feedbackResponse,
+                recruitmentResponse
+            ] = await Promise.all([
+                getDataSilently("/usercreate/"),
+                getDataSilently("/clock/", { active_only: "true" }),
+                getDataSilently("/staffrequest/"),
+                getDataSilently("/sourceandscreen/"),
+                getDataSilently("/screening/"),
+                getDataSilently("/feedback/"),
+                getDataSilently("/recruitment/")
+            ]);
+
+            const visibleUsers = Array.isArray(usersResponse?.data) ? usersResponse.data : [];
+            const activeClockEntries = Array.isArray(activeClockResponse?.data) ? activeClockResponse.data : [];
+            const activeUserIds = new Set(
+                activeClockEntries
+                    .map((entry) => entry.user_id)
+                    .filter((userId) => userId !== null && userId !== undefined)
+            );
+            const activeMemberCount = activeUserIds.size;
+            const inactiveMemberCount = Math.max(visibleUsers.length - activeMemberCount, 0);
+            const summary = {
+                ...(dashboardState.summary || {}),
+                active_members: activeMemberCount,
+                inactive_members: inactiveMemberCount,
+                visible_staff_requests: countRows(staffRequestsResponse),
+                visible_candidates: countRows(candidatesResponse),
+                visible_screenings: countRows(screeningsResponse),
+                visible_feedback_records: countRows(feedbackResponse),
+                visible_recruitment_records: countRows(recruitmentResponse)
+            };
+
+            dashboardState.summary = summary;
+            localStorage.setItem(DASHBOARD_KEY, JSON.stringify(dashboardState));
+            updateDashboardSummary(summary);
+        }
+
+        function formatDateTime(value) {
+            if (!value) {
+                return "-";
+            }
+
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) {
+                return String(value);
+            }
+
+            return date.toLocaleString();
+        }
+
+        function setClockUi({ isClockedIn = false, message = "", disabled = false, showActions = true } = {}) {
+            const badge = document.getElementById("clock_status_badge");
+            const statusMessage = document.getElementById("clock_status_message");
+            const clockInButton = document.getElementById("clock_in_button");
+            const clockOutButton = document.getElementById("clock_out_button");
+            const clockGrid = document.getElementById("clock_grid");
+            const clockActionsCard = document.getElementById("clock_actions_card");
+
+            badge.textContent = isClockedIn ? "Clocked In" : "Clocked Out";
+            badge.className = `clock-badge ${isClockedIn ? "in" : "out"}`;
+            statusMessage.textContent = message || "Clock status unavailable.";
+
+            clockInButton.disabled = disabled || isClockedIn;
+            clockOutButton.disabled = disabled || !isClockedIn;
+            clockActionsCard.classList.toggle("hidden", !showActions);
+            clockGrid.classList.toggle("single", !showActions);
+        }
+
+        function updateRoleActionButtons(role) {
+            const allowedActions = new Set(ROLE_ACTIONS[role] || []);
+            document.querySelectorAll("[data-role-action]").forEach((button) => {
+                const action = button.getAttribute("data-role-action");
+                button.classList.toggle("hidden", !allowedActions.has(action));
+            });
+        }
+
+        function populateExplorerOptions(role) {
+            const select = document.getElementById("data_explorer_selector");
+            const hint = document.getElementById("data_explorer_hint");
+            const options = EXPLORER_OPTIONS_BY_ROLE[role] || [];
+
+            select.innerHTML = '<option value="">Select a GET API</option>';
+
+            if (options.length === 0) {
+                hint.textContent = "No GET APIs are available for this role.";
+                return;
+            }
+
+            options.forEach((optionConfig) => {
+                const option = document.createElement("option");
+                option.value = optionConfig.value;
+                option.textContent = optionConfig.label;
+                select.appendChild(option);
+            });
+
+            hint.textContent = "Choose a GET API to view the visible records in table format.";
+        }
+
+        function showDataTableMessage(message, isError = false) {
+            const result = document.getElementById("data_table_result");
+            const count = document.getElementById("data_table_count");
+            count.textContent = "0 rows";
+            result.className = isError ? "error-box" : "empty";
+            result.textContent = message;
+        }
+
+        function prettyCell(value) {
+            if (value === null || value === undefined) {
+                return "";
+            }
+
+            if (typeof value === "object") {
+                return JSON.stringify(value);
+            }
+
+            return String(value);
+        }
+
+        function formatTimeOnly(value) {
+            if (!value) {
+                return "";
+            }
+
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) {
+                return String(value);
+            }
+
+            return date.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            });
+        }
+
+        function normalizeRows(payload) {
+            if (Array.isArray(payload)) {
+                return payload;
+            }
+
+            if (payload && typeof payload === "object") {
+                return [payload];
+            }
+
+            return [];
+        }
+
+        function renderDataTable(rows, endpointLabel) {
+            const result = document.getElementById("data_table_result");
+            const count = document.getElementById("data_table_count");
+            const title = document.getElementById("data_table_title");
+
+            title.textContent = `Table Result: ${endpointLabel}`;
+            count.textContent = `${rows.length} row${rows.length === 1 ? "" : "s"}`;
+
+            if (rows.length === 0) {
+                result.className = "empty";
+                result.textContent = "No data found for this query.";
+                return;
+            }
+
+            const columns = Array.from(
+                rows.reduce((set, row) => {
+                    Object.keys(row || {}).forEach((key) => set.add(key));
+                    return set;
+                }, new Set())
+            ).filter((column) => !column.startsWith("_"));
+
+            const displayColumns = columns.map((column) => column === "id" ? "no" : column);
+            const head = displayColumns.map((column) => `<th>${column}</th>`).join("");
+            const body = rows.map((row, index) => {
+                const cells = columns.map((column) => {
+                    const value = column === "id" || column === "no" ? index + 1 : row[column];
+                    const displayValue = column === "clock_in" || column === "clock_out"
+                        ? formatTimeOnly(value)
+                        : prettyCell(value);
+                    return `<td>${displayValue}</td>`;
+                }).join("");
+                return `<tr>${cells}</tr>`;
+            }).join("");
+
+            result.className = "";
+            result.innerHTML = `
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>${head}</tr>
+                        </thead>
+                        <tbody>
+                            ${body}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderAttendanceCalendar(payload = {}) {
+            const result = document.getElementById("attendance_calendar_result");
+            const meta = document.getElementById("attendance_calendar_meta");
+            const days = Array.isArray(payload.days) ? payload.days : [];
+
+            meta.textContent = payload.month
+                ? `Showing attendance, holidays, and leave for ${payload.month}.`
+                : "Choose a month to load calendar events.";
+
+            if (days.length === 0) {
+                result.className = "empty";
+                result.textContent = "No calendar data found for this month.";
+                return;
+            }
+
+            const firstDate = new Date(`${payload.month}-01T00:00:00`);
+            const leadingEmptyDays = (firstDate.getDay() + 6) % 7;
+            const weekdayHeaders = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+                .map((label) => `<div class="calendar-weekday">${label}</div>`)
+                .join("");
+            const emptyCells = Array.from({ length: leadingEmptyDays }, () => '<div class="calendar-day empty"></div>').join("");
+            const dayCells = days.map((day) => {
+                const eventMarkup = (day.events || []).map((event) => {
+                    const tone = event.type === "holiday"
+                        ? "holiday"
+                        : event.type === "leave"
+                            ? "leave"
+                            : event.attendance === "present"
+                                ? "present"
+                                : "absent";
+                    return `<div class="calendar-event ${tone}">${prettyCell(event.label)}</div>`;
+                }).join("");
+
+                return `
+                    <div class="calendar-day">
+                        <div class="calendar-date">${new Date(`${day.date}T00:00:00`).getDate()}</div>
+                        <div class="calendar-events">${eventMarkup || '<div class="calendar-event">No events</div>'}</div>
+                    </div>
+                `;
+            }).join("");
+
+            result.className = "";
+            result.innerHTML = `
+                <div class="calendar-grid">
+                    ${weekdayHeaders}
+                    ${emptyCells}
+                    ${dayCells}
+                </div>
+            `;
+        }
+
+        async function loadAttendanceCalendar() {
+            const monthValue = getValue("attendance_month") || new Date().toISOString().slice(0, 7);
+            const response = await getData("/attendance/calendar/", { month: monthValue });
+
+            if (!response?.success) {
+                const result = document.getElementById("attendance_calendar_result");
+                result.className = "error-box";
+                result.textContent = response?.message || "Unable to load attendance calendar.";
+                return response;
+            }
+
+            renderAttendanceCalendar(response.data);
+            return response;
+        }
+
+        async function loadClockStatus() {
+            const currentUserId = dashboardState?.user?.id;
+
+            if (!authToken || !currentUserId) {
+                setClockUi({
+                    isClockedIn: false,
+                    message: "Login to check your clock-in status.",
+                    disabled: true,
+                    showActions: true
+                });
+                return null;
+            }
+
+            const today = new Date().toISOString().split("T")[0];
+            const response = await getData("/clock/", {
+                user_id: String(currentUserId),
+                work_date: today
+            });
+
+            if (!response?.success) {
+                setClockUi({
+                    isClockedIn: false,
+                    message: response?.message || "Unable to load clock status.",
+                    disabled: true,
+                    showActions: true
+                });
+                return response;
+            }
+
+            const records = Array.isArray(response?.data) ? response.data : [];
+            const latestRecord = records[0];
+
+            if (!latestRecord) {
+                setClockUi({
+                    isClockedIn: false,
+                    message: "You have not clocked in today yet.",
+                    showActions: true
+                });
+                return response;
+            }
+
+            if (!latestRecord.clock_out) {
+                setClockUi({
+                    isClockedIn: true,
+                    message: `You clocked in at ${formatDateTime(latestRecord.clock_in)} and are currently on the clock.`,
+                    showActions: true
+                });
+                return response;
+            }
+
+            setClockUi({
+                isClockedIn: false,
+                message: `Your latest session today was from ${formatDateTime(latestRecord.clock_in)} to ${formatDateTime(latestRecord.clock_out)}.`,
+                showActions: false
+            });
+            return response;
+        }
+
+        async function loadExplorerTable() {
+            const selector = document.getElementById("data_explorer_selector");
+            const endpoint = selector.value;
+            const endpointLabel = selector.options[selector.selectedIndex]?.text || "Table Result";
+            const calendarPanel = document.getElementById("attendance_calendar_panel");
+            const tablePanel = document.getElementById("data_table_panel");
+
+            if (!endpoint) {
+                calendarPanel.classList.add("section-hidden");
+                tablePanel.classList.remove("section-hidden");
+                showDataTableMessage("Choose a GET API from Data Explorer.");
+                return;
+            }
+
+            if (endpoint === "/attendance/calendar/") {
+                calendarPanel.classList.remove("section-hidden");
+                tablePanel.classList.add("section-hidden");
+                await loadAttendanceCalendar();
+                return;
+            }
+
+            calendarPanel.classList.add("section-hidden");
+            tablePanel.classList.remove("section-hidden");
+
+            const params = endpoint === "/clock/"
+                ? {
+                    monthly_summary: "true",
+                    month: new Date().toISOString().slice(0, 7)
+                }
+                : undefined;
+            const response = await getData(endpoint, params);
+            if (!response?.success) {
+                showDataTableMessage(response?.message || "Unable to load data", true);
+                return;
+            }
+
+            renderDataTable(normalizeRows(response.data), endpointLabel);
+        }
+
+        function updateAuthUi() {
+            const authState = document.getElementById("auth_state");
+            const authUser = document.getElementById("auth_user");
+            const authRole = document.getElementById("auth_role");
+            const logoutButton = document.getElementById("logout_button");
+            const loginPanel = document.getElementById("login_panel");
+            const dashboardHint = document.getElementById("dashboard_hint");
+
+            if (!dashboardState?.user) {
+                authState.textContent = "Not signed in";
+                authUser.textContent = "User: -";
+                authRole.textContent = "Role: -";
+                logoutButton.classList.add("hidden");
+                loginPanel.classList.remove("hidden");
+                dashboardHint.textContent = "Login to load your role-based summary.";
+                setSectionVisibility(null);
+                populateActionOptions(null);
+                populateExplorerOptions(null);
+                updateRoleActionButtons(null);
+                updateDashboardSummary({});
+                setClockUi({
+                    isClockedIn: false,
+                    message: "Login to check your clock-in status.",
+                    disabled: true
+                });
+                showDataTableMessage("Login first to view GET API data in table format.");
+                return;
+            }
+
+            const currentRole = normalizeRole(dashboardState.role);
+
+            authState.textContent = "Signed in";
+            authUser.textContent = `User: ${dashboardState.user.username || "-"}`;
+            authRole.textContent = `Role: ${dashboardState.role || "-"}`;
+            logoutButton.classList.remove("hidden");
+            loginPanel.classList.add("hidden");
+            dashboardHint.textContent = "Counts below reflect the records visible to the current login.";
+            setSectionVisibility(currentRole);
+            populateActionOptions(currentRole);
+            populateExplorerOptions(currentRole);
+            updateRoleActionButtons(currentRole);
+            updateDashboardSummary(dashboardState.summary);
+
+            const showMemberClockSummary = currentRole === "hr" || currentRole === "manager";
+
+            const activeMemberCard = document.getElementById("active_member_card");
+            if (activeMemberCard) {
+                activeMemberCard.classList.toggle("hidden", !showMemberClockSummary);
+            }
+
+            const inactiveMemberCard = document.getElementById("inactive_member_card");
+            if (inactiveMemberCard) {
+                inactiveMemberCard.classList.toggle("hidden", !showMemberClockSummary);
+            }
+
+            const currentUserId = dashboardState.user.id || "";
+            const ctoUserIdField = document.getElementById("cto_user_id");
+
+            if (ctoUserIdField) {
+                ctoUserIdField.value = currentUserId;
+            }
+        }
+
+        function persistDashboardState(data) {
+            dashboardState = data;
+            localStorage.setItem(DASHBOARD_KEY, JSON.stringify(data));
+            updateAuthUi();
+        }
+
+        function buildQuery(params) {
+            const searchParams = new URLSearchParams();
+
+            Object.entries(params).forEach(([key, value]) => {
+                if (value !== "") {
+                    searchParams.append(key, value);
+                }
+            });
+
+            const queryString = searchParams.toString();
+            return queryString ? `?${queryString}` : "";
+        }
+
+        async function request(path, options = {}) {
+            const statusNode = document.getElementById("status");
+            if (statusNode) {
+                statusNode.textContent = "Loading...";
+                statusNode.className = "status";
+            }
+            const url = `${getApiBase(path)}${path}`;
+            const headers = getAuthHeaders(options.headers || {});
+
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers
+                });
+                const data = await response.json();
+
+                showResponse(data);
+
+                if (statusNode) {
+                    statusNode.textContent = response.ok ? "Success" : "Error";
+                    statusNode.className = response.ok ? "status success" : "status error";
+                }
+
+                return data;
+            } catch (error) {
+                const payload = {
+                    success: false,
+                    error: true,
+                    message: error.message,
+                    request_url: url,
+                    hint: window.location.protocol === "file:"
+                        ? "You opened index.html directly. Keep Django running and use http://127.0.0.1:8000/ in the browser."
+                        : "Check that the Django server is running and that this URL is reachable."
+                };
+
+                showResponse(payload);
+                if (statusNode) {
+                    statusNode.textContent = "Request failed";
+                    statusNode.className = "status error";
+                }
+                return payload;
+            }
+        }
+
+        async function requestSilently(path, options = {}) {
+            const url = `${getApiBase(path)}${path}`;
+            const headers = getAuthHeaders(options.headers || {});
+
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers
+                });
+                return await response.json();
+            } catch (error) {
+                return {
+                    success: false,
+                    error: true,
+                    message: error.message
+                };
+            }
+        }
+
+        function postJson(path, data) {
+            return request(path, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+        }
+
+        function getData(path, params = {}) {
+            return request(`${path}${buildQuery(params)}`);
+        }
+
+        function getDataSilently(path, params = {}) {
+            return requestSilently(`${path}${buildQuery(params)}`);
+        }
+
+        async function loadEligibleCandidates() {
+            const select = document.getElementById("user_candidate");
+            select.innerHTML = '<option value="">Loading eligible candidates...</option>';
+
+            const response = await getData("/usercreate/", {
+                eligible_candidates: "true"
+            });
+
+            const candidates = Array.isArray(response?.data) ? response.data : [];
+
+            if (!response?.success) {
+                select.innerHTML = '<option value="">Unable to load candidates</option>';
+                return response;
+            }
+
+            if (candidates.length === 0) {
+                select.innerHTML = '<option value="">No hired and recruitment-completed candidates available</option>';
+                return response;
+            }
+
+            select.innerHTML = '<option value="">Select a candidate</option>';
+
+            candidates.forEach((candidate) => {
+                const option = document.createElement("option");
+                option.value = candidate.id;
+                option.textContent = `${candidate.candidate_name} | ${candidate.job_code} | ${candidate.email_id}`;
+                select.appendChild(option);
+            });
+
+            return response;
+        }
+
+        async function loadScreeningCandidates() {
+            const select = document.getElementById("screen_candidate_id");
+            select.innerHTML = '<option value="">Loading available candidates...</option>';
+
+            const response = await getData("/sourceandscreen/");
+            const candidates = Array.isArray(response?.data) ? response.data : [];
+
+            if (!response?.success) {
+                select.innerHTML = '<option value="">Unable to load candidates</option>';
+                return response;
+            }
+
+            const availableCandidates = candidates.filter((candidate) => {
+                const status = String(candidate.status || "").toLowerCase();
+                return status !== "hired" && status !== "rejected";
+            });
+
+            if (availableCandidates.length === 0) {
+                select.innerHTML = '<option value="">No screening candidates available</option>';
+                return response;
+            }
+
+            select.innerHTML = '<option value="">Select a candidate</option>';
+
+            availableCandidates.forEach((candidate) => {
+                const option = document.createElement("option");
+                option.value = candidate.id;
+                option.textContent = `${candidate.candidate_name} | ${candidate.job_code} | ${candidate.status}`;
+                select.appendChild(option);
+            });
+
+            return response;
+        }
+
+        async function loadSources() {
+            const select = document.getElementById("source_id");
+            select.innerHTML = '<option value="">Loading sources...</option>';
+
+            const response = await getData("/source/");
+            const sources = Array.isArray(response?.data) ? response.data : [];
+
+            if (!response?.success || sources.length === 0) {
+                select.innerHTML = '<option value="">No sources available</option>';
+                return response;
+            }
+
+            select.innerHTML = '<option value="">Select a source</option>';
+            sources.forEach((source) => {
+                const option = document.createElement("option");
+                option.value = source.id;
+                option.textContent = source.name;
+                select.appendChild(option);
+            });
+
+            return response;
+        }
+
+        async function loadScreeningDependencies() {
+            await Promise.all([
+                loadScreeningCandidates(),
+                loadSources()
+            ]);
+        }
+
+        async function loadFeedbackCandidates() {
+            const select = document.getElementById("feedback_candidate_id");
+            select.innerHTML = '<option value="">Loading feedback candidates...</option>';
+
+            const response = await getData("/sourceandscreen/");
+            const candidates = Array.isArray(response?.data) ? response.data : [];
+
+            if (!response?.success) {
+                select.innerHTML = '<option value="">Unable to load candidates</option>';
+                return response;
+            }
+
+            const feedbackCandidates = candidates.filter((candidate) => {
+                const status = String(candidate.status || "").toLowerCase();
+                return status !== "hired" && status !== "rejected";
+            });
+
+            if (feedbackCandidates.length === 0) {
+                select.innerHTML = '<option value="">No feedback candidates available</option>';
+                return response;
+            }
+
+            select.innerHTML = '<option value="">Select a candidate</option>';
+            feedbackCandidates.forEach((candidate) => {
+                const option = document.createElement("option");
+                option.value = candidate.id;
+                option.textContent = `${candidate.candidate_name} | ${candidate.job_code} | ${candidate.status}`;
+                select.appendChild(option);
+            });
+
+            return response;
+        }
+
+        async function loadStaffRequestOptions() {
+            const teamTypeSelect = document.getElementById("team_type");
+            const employeeTypeSelect = document.getElementById("employee_type");
+
+            teamTypeSelect.innerHTML = '<option value="">Loading team types...</option>';
+            employeeTypeSelect.innerHTML = '<option value="">Loading employee types...</option>';
+
+            const [teamTypesResponse, employeeTypesResponse] = await Promise.all([
+                getData("/teamtype/"),
+                getData("/employee-types/")
+            ]);
+
+            const teamTypes = Array.isArray(teamTypesResponse?.data) ? teamTypesResponse.data : [];
+            const employeeTypes = Array.isArray(employeeTypesResponse?.data) ? employeeTypesResponse.data : [];
+
+            if (!teamTypesResponse?.success || teamTypes.length === 0) {
+                teamTypeSelect.innerHTML = '<option value="">No team types available</option>';
+            } else {
+                teamTypeSelect.innerHTML = '<option value="">Select a team type</option>';
+                teamTypes.forEach((teamType) => {
+                    const option = document.createElement("option");
+                    option.value = teamType.id;
+                    option.textContent = teamType.name;
+                    teamTypeSelect.appendChild(option);
+                });
+            }
+
+            if (!employeeTypesResponse?.success || employeeTypes.length === 0) {
+                employeeTypeSelect.innerHTML = '<option value="">No employee types available</option>';
+            } else {
+                employeeTypeSelect.innerHTML = '<option value="">Select an employee type</option>';
+                employeeTypes.forEach((employeeType) => {
+                    const option = document.createElement("option");
+                    option.value = employeeType.id;
+                    option.textContent = employeeType.name;
+                    employeeTypeSelect.appendChild(option);
+                });
+            }
+        }
+
+        async function loadStaffRequestChoices() {
+            const select = document.getElementById("candidate_job_id");
+            select.innerHTML = '<option value="">Loading approved staff requests...</option>';
+
+            const response = await getData("/staffrequest/");
+            const staffRequests = Array.isArray(response?.data) ? response.data : [];
+
+            if (!response?.success || staffRequests.length === 0) {
+                select.innerHTML = '<option value="">No staff requests available</option>';
+                return response;
+            }
+
+            const approvedStaffRequests = staffRequests.filter((staffRequest) => {
+                const approval = String(staffRequest.approval_status || "").toLowerCase();
+                return approval === "approved";
+            });
+
+            if (approvedStaffRequests.length === 0) {
+                select.innerHTML = '<option value="">No approved staff requests available</option>';
+                return response;
+            }
+
+            select.innerHTML = '<option value="">Select an approved staff request</option>';
+            approvedStaffRequests.forEach((staffRequest) => {
+                const option = document.createElement("option");
+                option.value = staffRequest.id;
+                option.textContent = `${staffRequest.job_code} | ${staffRequest.project_name}`;
+                select.appendChild(option);
+            });
+
+            return response;
+        }
+
+        async function loadCtoApprovalStaffRequests() {
+            const select = document.getElementById("cto_staff_request_id");
+            select.innerHTML = '<option value="">Loading staff requests...</option>';
+
+            const response = await getData("/staffrequest/");
+            const staffRequests = Array.isArray(response?.data) ? response.data : [];
+
+            if (!response?.success || staffRequests.length === 0) {
+                select.innerHTML = '<option value="">No staff requests available</option>';
+                return response;
+            }
+
+            select.innerHTML = '<option value="">Select a staff request</option>';
+            staffRequests.forEach((staffRequest) => {
+                const option = document.createElement("option");
+                option.value = staffRequest.id;
+                option.textContent = `${staffRequest.job_code} | ${staffRequest.project_name} | ${staffRequest.approval_status}`;
+                select.appendChild(option);
+            });
+
+            return response;
+        }
+
+        async function loadRecruitmentCandidates() {
+            const recruitmentSelect = document.getElementById("recruitment_candidate");
+            const offerLetterSelect = document.getElementById("offer_letter_candidate");
+            const selects = [recruitmentSelect, offerLetterSelect].filter(Boolean);
+
+            selects.forEach((select) => {
+                select.innerHTML = '<option value="">Loading recruitment candidates...</option>';
+            });
+
+            const response = await getData("/sourceandscreen/");
+            const candidates = Array.isArray(response?.data) ? response.data : [];
+
+            if (!response?.success) {
+                selects.forEach((select) => {
+                    select.innerHTML = '<option value="">Unable to load candidates</option>';
+                });
+                return response;
+            }
+
+            const recruitmentCandidates = candidates.filter((candidate) => {
+                const status = String(candidate.status || "").toLowerCase();
+                const approval = String(candidate.approval_status || "").toLowerCase();
+                return status === "hired" && approval === "approved";
+            });
+
+            if (recruitmentCandidates.length === 0) {
+                selects.forEach((select) => {
+                    select.innerHTML = '<option value="">No recruitment candidates available</option>';
+                });
+                return response;
+            }
+
+            selects.forEach((select) => {
+                select.innerHTML = '<option value="">Select a candidate</option>';
+                recruitmentCandidates.forEach((candidate) => {
+                    const option = document.createElement("option");
+                    option.value = candidate.id;
+                    option.textContent = `${candidate.candidate_name} | ${candidate.job_code}`;
+                    select.appendChild(option);
+                });
+            });
+
+            return response;
+        }
+
+        async function loadRoles() {
+            const mainSelect = document.getElementById("role_id");
+
+            mainSelect.innerHTML = '<option value="">Loading roles...</option>';
+
+            const response = await getData("/roles/");
+            const roles = Array.isArray(response?.data) ? response.data : [];
+            cachedRoles = roles;
+
+            if (!response?.success || roles.length === 0) {
+                mainSelect.innerHTML = '<option value="">No roles available</option>';
+                return response;
+            }
+
+            const populateRoleSelect = (select, placeholder) => {
+                if (!select) {
+                    return;
+                }
+
+                select.innerHTML = `<option value="">${placeholder}</option>`;
+                roles.forEach((role) => {
+                    const option = document.createElement("option");
+                    option.value = role.id;
+                    option.textContent = role.name;
+                    select.appendChild(option);
+                });
+            };
+
+            populateRoleSelect(mainSelect, "Select a role");
+
+            return response;
+        }
+
+        function loadUserMappings() {
+            return getData("/user-mapping/");
+        }
+
+        function populateLeaveTypeSelects() {
+            const activeRegularTypes = cachedLeaveRequestTypes.filter((leaveType) => {
+                return leaveType.is_active !== false && leaveType.employee_group === "regular";
+            });
+            const currentRequestValue = getValue("leave_type");
+            const availableRequestTypes = Array.isArray(cachedLeaveBalances?.available_request_types)
+                ? cachedLeaveBalances.available_request_types
+                : activeRegularTypes;
+            const paidRequestTypesToShow = availableRequestTypes.filter((leaveType) => leaveType.is_lop !== true);
+            const hasConfiguredLopType = activeRegularTypes.some((leaveType) => leaveType.is_lop === true);
+            const hasRuleBasedLopOption = activeRegularTypes.some((leaveType) => {
+                return leaveType.is_lop !== true
+                    && (Number(leaveType.monthly_limit || 0) > 0 || Number(leaveType.consecutive_limit || 0) > 0);
+            });
+            const hasLopOption = availableRequestTypes.some((leaveType) => leaveType.is_lop === true)
+                || (hasConfiguredLopType && hasRuleBasedLopOption);
+            const configSelect = document.getElementById("leave_type_config_id");
+
+            const requestSelect = document.getElementById("leave_type");
+            const approvalConfigSelect = document.getElementById("leave_config_request_type");
+
+            if (requestSelect) {
+                requestSelect.innerHTML = '<option value="">Select leave type</option>';
+                paidRequestTypesToShow.forEach((leaveType) => {
+                    const option = document.createElement("option");
+                    option.value = leaveType.code;
+                    option.textContent = `${leaveType.name} (${leaveType.remaining ?? leaveType.allowance} ${leaveType.unit} left)`;
+                    requestSelect.appendChild(option);
+                });
+                if (hasLopOption) {
+                    const lopOption = document.createElement("option");
+                    lopOption.value = "lop";
+                    lopOption.textContent = "LOP";
+                    requestSelect.appendChild(lopOption);
+                }
+                if ([...requestSelect.options].some((option) => option.value === currentRequestValue)) {
+                    requestSelect.value = currentRequestValue;
+                }
+            }
+
+            if (approvalConfigSelect) {
+                approvalConfigSelect.innerHTML = '<option value="">Select leave type</option>';
+                activeRegularTypes.forEach((leaveType) => {
+                    const option = document.createElement("option");
+                    option.value = leaveType.code;
+                    option.textContent = `${leaveType.name} (${leaveType.allowance} ${leaveType.unit})`;
+                    approvalConfigSelect.appendChild(option);
+                });
+            }
+
+            if (configSelect) {
+                const selectedValue = configSelect.value;
+                configSelect.innerHTML = '<option value="">Create new leave type</option>';
+                cachedLeaveRequestTypes.forEach((leaveType) => {
+                    const option = document.createElement("option");
+                    option.value = leaveType.id;
+                    const monthly = Number(leaveType.monthly_limit || 0);
+                    const consecutive = Number(leaveType.consecutive_limit || 0);
+                    const monthlyText = monthly > 0 ? ` | max ${monthly} monthly` : "";
+                    const consecutiveText = consecutive > 0 ? ` | max ${consecutive} consecutive` : "";
+                    option.textContent = `${leaveType.name} | ${leaveType.employee_group} | ${leaveType.allowance} ${leaveType.unit}${monthlyText}${consecutiveText}`;
+                    configSelect.appendChild(option);
+                });
+                configSelect.value = selectedValue;
+            }
+
+            updatePermissionHoursVisibility();
+            renderLeaveBalanceSummary();
+        }
+
+        function getRequestedLeaveQuantity() {
+            const startDate = getValue("leave_start_date");
+            const endDate = getValue("leave_end_date");
+            const requestedHours = getValue("permission_hours");
+
+            if (requestedHours !== "") {
+                return Number(requestedHours);
+            }
+
+            if (!startDate || !endDate) {
+                return null;
+            }
+
+            const start = new Date(`${startDate}T00:00:00`);
+            const end = new Date(`${endDate}T00:00:00`);
+            if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) {
+                return null;
+            }
+
+            return Math.floor((end - start) / 86400000) + 1;
+        }
+
+        function getExhaustedPaidLeaveUnits() {
+            const exhausted = { days: false, hours: false };
+            const balances = Array.isArray(cachedLeaveBalances?.balances)
+                ? cachedLeaveBalances.balances
+                : [];
+
+            balances.forEach((item) => {
+                if (item.is_lop === true || Number(item.remaining) > 0) {
+                    return;
+                }
+                if (item.unit === "hours") {
+                    exhausted.hours = true;
+                } else {
+                    exhausted.days = true;
+                }
+            });
+
+            return exhausted;
+        }
+
+        function renderLeaveBalanceSummary() {
+            const output = document.getElementById("leave_balance_summary");
+            if (!output) {
+                return;
+            }
+
+            if (!cachedLeaveBalances) {
+                output.textContent = "Leave balances will appear here.";
+                return;
+            }
+
+            const balanceLines = cachedLeaveBalances.balances
+                .filter((item) => item.is_lop !== true)
+                .map((item) => `${item.name}: ${item.remaining} ${item.unit} left of ${item.allowance}`);
+            const lopLabel = cachedLeaveBalances.lop_summary?.label || "0 days 0 hours";
+
+            output.textContent = [
+                ...balanceLines,
+                `LOP used: ${lopLabel}`
+            ].join("\n");
+        }
+
+        function fillLeaveRequestTypeForm() {
+            const leaveTypeId = getValue("leave_type_config_id");
+            const selectedType = cachedLeaveRequestTypes.find((leaveType) => {
+                return String(leaveType.id) === leaveTypeId;
+            });
+
+            if (!selectedType) {
+                document.getElementById("leave_type_config_name").value = "";
+                document.getElementById("leave_type_config_unit").value = "days";
+                document.getElementById("leave_type_config_allowance").value = "";
+                document.getElementById("leave_type_config_monthly").value = "";
+                document.getElementById("leave_type_config_consecutive").value = "";
+                document.getElementById("leave_type_config_employee_group").value = "regular";
+                return;
+            }
+
+            document.getElementById("leave_type_config_name").value = selectedType.name || "";
+            document.getElementById("leave_type_config_unit").value = selectedType.unit || "days";
+            document.getElementById("leave_type_config_allowance").value = selectedType.allowance || "";
+            document.getElementById("leave_type_config_monthly").value = selectedType.monthly_limit || "";
+            document.getElementById("leave_type_config_consecutive").value = selectedType.consecutive_limit || "";
+            document.getElementById("leave_type_config_employee_group").value = selectedType.employee_group || "regular";
+        }
+
+        async function loadLeaveRequestTypes() {
+            const response = await getData("/leave-request-types/");
+            cachedLeaveRequestTypes = Array.isArray(response?.data) ? response.data : [];
+            populateLeaveTypeSelects();
+            fillLeaveRequestTypeForm();
+            return response;
+        }
+
+        async function loadLeaveBalances() {
+            const response = await getData("/leave-balances/");
+            cachedLeaveBalances = response?.success ? response.data : null;
+            populateLeaveTypeSelects();
+            return response;
+        }
+
+        function updatePermissionHoursVisibility() {
+            const leaveType = getValue("leave_type");
+            const field = document.getElementById("permission_hours_field");
+            const input = document.getElementById("permission_hours");
+            const selectedType = cachedLeaveRequestTypes.find((item) => item.code === leaveType);
+            const exhaustedUnits = getExhaustedPaidLeaveUnits();
+            const hasHourlyRuleBasedLop = cachedLeaveRequestTypes.some((item) => {
+                return item.is_active !== false
+                    && item.employee_group === "regular"
+                    && item.is_lop !== true
+                    && item.unit === "hours"
+                    && (Number(item.monthly_limit || 0) > 0 || Number(item.consecutive_limit || 0) > 0);
+            });
+            const showPermissionHours = selectedType?.unit === "hours"
+                || leaveType === "permission"
+                || (leaveType === "lop" && (exhaustedUnits.hours || hasHourlyRuleBasedLop));
+            updateEndDateForSingleDayLeave(selectedType);
+
+            field.style.display = showPermissionHours ? "" : "none";
+            if (!showPermissionHours) {
+                input.value = "";
+            } else if (leaveType === "lop" && input.value === "") {
+                input.value = "0.5";
+            } else if (selectedType?.allowance) {
+                input.max = selectedType.allowance;
+            }
+        }
+
+        function updateEndDateForSingleDayLeave(selectedType) {
+            const leaveType = getValue("leave_type");
+            const endDateInput = document.getElementById("leave_end_date");
+            const startDate = getValue("leave_start_date");
+            const isSingleDayLeave = selectedType?.unit === "hours" || leaveType === "half_day" || leaveType === "lop";
+
+            if (!endDateInput) {
+                return;
+            }
+
+            endDateInput.required = !isSingleDayLeave;
+            if (isSingleDayLeave && startDate) {
+                endDateInput.value = startDate;
+            }
+        }
+
+        async function loadManagers() {
+            const select = document.getElementById("manager_id");
+            const roleId = getValue("role_id");
+            const label = document.getElementById("manager_assignment_label");
+            const isEmployee = roleId === "1";
+
+            label.textContent = isEmployee ? "Tech Lead" : "Manager";
+            select.innerHTML = isEmployee
+                ? '<option value="">Loading tech leads...</option>'
+                : '<option value="">Loading managers...</option>';
+
+            const response = await getData("/usercreate/", isEmployee
+                ? { role_id: "2" }
+                : { managers_only: "true" });
+            const users = Array.isArray(response?.data) ? response.data : [];
+
+            if (!response?.success || users.length === 0) {
+                select.innerHTML = isEmployee
+                    ? '<option value="">No tech leads available</option>'
+                    : '<option value="">No managers available</option>';
+                return response;
+            }
+
+            select.innerHTML = isEmployee
+                ? '<option value="">Select a tech lead</option>'
+                : '<option value="">Select a manager if needed</option>';
+            users.forEach((user) => {
+                const option = document.createElement("option");
+                option.value = user.id;
+                option.textContent = `${user.username} | ${user.role}`;
+                select.appendChild(option);
+            });
+
+            return response;
+        }
+
+        async function loadLeaveRequests() {
+            return getData("/leave-requests/");
+        }
+
+        async function loadPendingLeaveRequests() {
+            const select = document.getElementById("leave_request_id");
+            if (!select) {
+                return null;
+            }
+
+            select.innerHTML = '<option value="">Loading leave requests...</option>';
+            const response = await getData("/leave-requests/");
+            const requests = Array.isArray(response?.data) ? response.data : [];
+            const role = normalizeRole(dashboardState?.role);
+
+            if (!response?.success) {
+                select.innerHTML = '<option value="">Unable to load leave requests</option>';
+                return response;
+            }
+
+            const pendingRequests = requests.filter((requestItem) => {
+                return requestItem.status === "pending" && requestItem._can_approve === true;
+            });
+
+            if (pendingRequests.length === 0) {
+                select.innerHTML = '<option value="">No pending leave requests</option>';
+                return response;
+            }
+
+            select.innerHTML = '<option value="">Select a leave request</option>';
+            pendingRequests.forEach((requestItem) => {
+                const option = document.createElement("option");
+                option.value = requestItem._request_id;
+                option.textContent = `${requestItem.username} | ${requestItem.start_date} to ${requestItem.end_date} | waiting for ${requestItem.current_approver_role || "approval"}`;
+                select.appendChild(option);
+            });
+
+            return response;
+        }
+
+        async function login() {
+            const response = await postJson("/login/", {
+                username: getValue("login_username"),
+                password: getValue("login_password")
+            });
+
+            if (!response?.success || !response?.data?.token) {
+                return response;
+            }
+
+            authToken = response.data.token;
+            localStorage.setItem(TOKEN_KEY, authToken);
+            await loadDashboard();
+            return response;
+        }
+
+        async function loadDashboard() {
+            if (!authToken) {
+                return null;
+            }
+
+            const response = await getData("/dashboard/");
+
+            if (!response?.success || !response?.data) {
+                if (response?.message === "Authentication credentials were not provided") {
+                    logout();
+                }
+                return response;
+            }
+
+            persistDashboardState(response.data);
+            await refreshDashboardSummary();
+            await hydrateRoleView();
+            return response;
+        }
+
+        function logout() {
+            authToken = "";
+            dashboardState = null;
+            localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem(DASHBOARD_KEY);
+            updateAuthUi();
+            showResponse({
+                success: true,
+                error: false,
+                message: "Logged out successfully"
+            });
+        }
+
+        async function hydrateRoleView() {
+            const role = normalizeRole(dashboardState?.role);
+            if (!role) {
+                return;
+            }
+
+            const tasks = [];
+
+            if (role === "manager") {
+                tasks.push(loadStaffRequestOptions());
+                tasks.push(loadFeedbackCandidates());
+                tasks.push(loadPendingLeaveRequests());
+                tasks.push(loadLeaveRequestTypes());
+                tasks.push(loadLeaveBalances());
+            }
+
+            if (role === "hr") {
+                tasks.push(loadStaffRequestChoices());
+                tasks.push(loadScreeningDependencies());
+                tasks.push(loadRecruitmentCandidates());
+                tasks.push(loadEligibleCandidates());
+                tasks.push(loadLeaveRequestTypes());
+                tasks.push(loadLeaveBalances());
+            }
+
+            if (role === "cto") {
+                tasks.push(loadCtoApprovalStaffRequests());
+                tasks.push(loadPendingLeaveRequests());
+                tasks.push(loadLeaveRequestTypes());
+                tasks.push(loadLeaveBalances());
+            }
+
+            if (role === "tech lead") {
+                tasks.push(loadPendingLeaveRequests());
+                tasks.push(loadLeaveRequestTypes());
+                tasks.push(loadLeaveBalances());
+            }
+
+            if (role === "employee") {
+                tasks.push(loadLeaveRequestTypes());
+                tasks.push(loadLeaveBalances());
+            }
+
+            await Promise.all(tasks);
+
+            if (role === "hr") {
+                await loadRoles();
+                await loadManagers();
+            }
+
+            await loadClockStatus();
+        }
+
+        function fetchStaffRequests() {
+            return getData("/staffrequest/");
+        }
+
+        function fetchCandidates() {
+            return getData("/sourceandscreen/");
+        }
+
+        function fetchScreenings() {
+            return getData("/screening/");
+        }
+
+        function fetchFeedback() {
+            return getData("/feedback/");
+        }
+
+        function fetchRecruitment() {
+            return getData("/recruitment/");
+        }
+
+        function fetchUsers() {
+            return getData("/usercreate/");
+        }
+
+        function fetchCtoApprovals() {
+            return getData("/ctoapproval/");
+        }
+
+        function fetchLeaveRequests() {
+            return getData("/leave-requests/");
+        }
+
+        function fetchHolidays() {
+            return getData("/holidays/");
+        }
+
+        function createJob() {
+            return postJson("/staffrequest/", {
+                job_id: getValue("job_id"),
+                team_type: getValue("team_type"),
+                project_name: getValue("project_name"),
+                start_date: getValue("start_date"),
+                employee_role: getValue("employee_role"),
+                experience: getValue("experience"),
+                employee_type: getValue("employee_type"),
+                key_skill: getValue("key_skill"),
+                no_of_position: getValue("positions")
+            });
+        }
+
+        function addCandidate() {
+            const cvFile = document.getElementById("cv").files[0];
+            const formData = new FormData();
+
+            formData.append("candidate_name", getValue("candidate_name"));
+            formData.append("job_id", getValue("candidate_job_id"));
+            formData.append("mobile_no", getValue("mobile_no"));
+            formData.append("email_id", getValue("email_id"));
+
+            if (cvFile) {
+                formData.append("cv", cvFile);
+            }
+
+            return request("/sourceandscreen/", {
+                method: "POST",
+                body: formData
+            });
+        }
+
+        function screenCandidate() {
+            return postJson("/screening/", {
+                source_screen: getValue("screen_candidate_id"),
+                source: getValue("source_id"),
+                total_experience: getValue("total_experience"),
+                relevent_experience: getValue("relevent_experience"),
+                current_ctc: getValue("current_ctc"),
+                expected_ctc: getValue("expected_ctc"),
+                lead_team: getValue("lead_team"),
+                year_of_passing: getValue("year_of_passing"),
+                current_employer: getValue("current_employer"),
+                location: getValue("location"),
+                interview_availability: getValue("interview_availability"),
+                interviewer: getValue("interviewer"),
+                decision: getValue("decision"),
+                rejection_reason: getValue("screening_rejection_reason")
+            });
+        }
+
+        function submitFeedback() {
+            return postJson("/feedback/", {
+                candidate: getValue("feedback_candidate_id"),
+                candidate_status: getValue("candidate_status"),
+                rejection_reason: getValue("feedback_rejection_reason"),
+                professionalism: getValue("professionalism"),
+                technical_skills: getValue("technical_skills"),
+                communication: getValue("communication"),
+                level_of_interest: getValue("level_of_interest"),
+                learning_ability: getValue("learning_ability"),
+                confidence: getValue("confidence"),
+                attitude: getValue("attitude")
+            });
+        }
+
+        function approveStaffRequest() {
+            return postJson("/ctoapproval/", {
+                user_id: getValue("cto_user_id"),
+                staff_request_id: getValue("cto_staff_request_id"),
+                cto_approval: getValue("cto_status"),
+                rejection_reason: getValue("cto_rejection_reason")
+            });
+        }
+
+        function submitRecruitment() {
+            return postJson("/recruitment/", {
+                candidate: getValue("recruitment_candidate"),
+                payslip_verification: getValue("payslip_verification") === "true",
+                onboarding: getValue("onboarding") === "true",
+                asset_request: getValue("asset_request") === "true"
+            });
+        }
+
+        function generateOfferLetter() {
+            return postJson("/recruitment/offer-letter/", {
+                candidate_id: getValue("offer_letter_candidate"),
+                position: getValue("offer_letter_position"),
+                amount_per_annum: getValue("offer_letter_amount_per_annum"),
+                joining_date: getValue("offer_letter_joining_date"),
+                deadline: getValue("offer_letter_deadline")
+            });
+        }
+
+        async function createUser() {
+            const candidateValue = getValue("user_candidate");
+            const managerValue = getValue("manager_id");
+            const roleId = getValue("role_id");
+            const techLeadValue = roleId === "1" ? managerValue : "";
+            const response = await postJson("/usercreate/", {
+                candidate: candidateValue === "" ? null : candidateValue,
+                username: getValue("username"),
+                email: getValue("user_email"),
+                role_id: roleId,
+                tech_lead_id: techLeadValue === "" ? null : techLeadValue,
+                manager_id: roleId === "1" || managerValue === "" ? null : managerValue
+            });
+
+            if (response?.success) {
+                await loadEligibleCandidates();
+                await loadManagers();
+            }
+
+            return response;
+        }
+
+        async function saveLeaveApprovalConfig() {
+            return postJson("/leave-approval-configs/", {
+                request_type: getValue("leave_config_request_type"),
+                approval_level: Number(getValue("leave_config_level") || 0)
+            });
+        }
+
+        async function saveLeaveRequestType() {
+            const leaveTypeId = getValue("leave_type_config_id");
+            const payload = {
+                name: getValue("leave_type_config_name"),
+                unit: getValue("leave_type_config_unit"),
+                allowance: getValue("leave_type_config_allowance"),
+                monthly_limit: getValue("leave_type_config_monthly") || "0",
+                consecutive_limit: Number(getValue("leave_type_config_consecutive") || 0),
+                employee_group: getValue("leave_type_config_employee_group")
+            };
+
+            const response = leaveTypeId
+                ? await request(`/leave-request-types/?id=${encodeURIComponent(leaveTypeId)}`, {
+                    method: "PATCH",
+                    headers: getAuthHeaders({ "Content-Type": "application/json" }),
+                    body: JSON.stringify(payload)
+                })
+                : await postJson("/leave-request-types/", payload);
+
+            if (response?.success) {
+                await loadLeaveRequestTypes();
+            }
+
+            return response;
+        }
+
+        async function clockIn() {
+            const response = await postJson("/clock/", {
+                action: "clock_in"
+            });
+
+            if (response?.success) {
+                await loadClockStatus();
+                await refreshDashboardSummary();
+            }
+
+            return response;
+        }
+
+        async function clockOut() {
+            const response = await postJson("/clock/", {
+                action: "clock_out"
+            });
+
+            if (response?.success) {
+                await loadClockStatus();
+                await refreshDashboardSummary();
+            }
+
+            return response;
+        }
+
+        async function submitLeaveRequest() {
+            let leaveType = getValue("leave_type");
+            let requestedHours = getValue("permission_hours");
+            const selectedType = cachedLeaveRequestTypes.find((item) => item.code === leaveType);
+            const startDate = getValue("leave_start_date");
+            const endDate = getValue("leave_end_date");
+            const isSingleDayLeave = selectedType?.unit === "hours" || leaveType === "half_day" || leaveType === "lop";
+            if (leaveType === "lop") {
+                const exhaustedUnits = getExhaustedPaidLeaveUnits();
+                const hasHourlyRuleBasedLop = cachedLeaveRequestTypes.some((item) => {
+                    return item.is_active !== false
+                        && item.employee_group === "regular"
+                        && item.is_lop !== true
+                        && item.unit === "hours"
+                        && (Number(item.monthly_limit || 0) > 0 || Number(item.consecutive_limit || 0) > 0);
+                });
+                const shouldUseHourlyLop = requestedHours !== "" || (exhaustedUnits.hours && !exhaustedUnits.days) || hasHourlyRuleBasedLop;
+                leaveType = shouldUseHourlyLop ? "lop_hours" : "lop_days";
+                if (shouldUseHourlyLop && requestedHours === "") {
+                    requestedHours = "0.5";
+                }
+            }
+
+            const response = await postJson("/leave-requests/", {
+                leave_type: leaveType,
+                start_date: startDate,
+                end_date: endDate || (isSingleDayLeave ? startDate : null),
+                permission_hours: requestedHours === "" ? null : requestedHours,
+                reason: getValue("leave_reason")
+            });
+
+            if (response?.success) {
+                await loadAttendanceCalendar();
+                await loadPendingLeaveRequests();
+                await loadLeaveBalances();
+            }
+
+            return response;
+        }
+
+        async function createHoliday() {
+            const response = await postJson("/holidays/", {
+                name: getValue("holiday_name"),
+                date: getValue("holiday_date")
+            });
+
+            if (response?.success) {
+                await loadAttendanceCalendar();
+            }
+
+            return response;
+        }
+
+        async function approveLeaveRequest() {
+            const response = await request("/leave-requests/", {
+                method: "PATCH",
+                headers: getAuthHeaders({ "Content-Type": "application/json" }),
+                body: JSON.stringify({
+                    id: getValue("leave_request_id"),
+                    decision: getValue("leave_decision"),
+                    rejection_reason: getValue("leave_rejection_reason")
+                })
+            });
+
+            if (response?.success) {
+                await loadPendingLeaveRequests();
+                await loadAttendanceCalendar();
+            }
+
+            return response;
+        }
+
+        function showResponse(data) {
+            const responseNode = document.getElementById("response");
+            if (responseNode) {
+                responseNode.textContent = JSON.stringify(data, null, 2);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const attendanceMonthInput = document.getElementById("attendance_month");
+            if (attendanceMonthInput) {
+                attendanceMonthInput.value = new Date().toISOString().slice(0, 7);
+            }
+            updateAuthUi();
+            document.getElementById("action_selector").addEventListener("change", showSelectedActionSection);
+            document.getElementById("data_explorer_selector").addEventListener("change", loadExplorerTable);
+            document.getElementById("role_id").addEventListener("change", loadManagers);
+            document.getElementById("leave_type").addEventListener("change", updatePermissionHoursVisibility);
+            document.getElementById("leave_start_date").addEventListener("change", populateLeaveTypeSelects);
+            document.getElementById("leave_end_date").addEventListener("change", populateLeaveTypeSelects);
+            document.getElementById("permission_hours").addEventListener("input", populateLeaveTypeSelects);
+            document.getElementById("leave_type_config_id").addEventListener("change", fillLeaveRequestTypeForm);
+            updatePermissionHoursVisibility();
+            showDataTableMessage("Login first to view GET API data in table format.");
+            if (authToken) {
+                await loadDashboard();
+            }
+        });
+    </script>
+</body>
+</html>
